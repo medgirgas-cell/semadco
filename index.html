@@ -364,6 +364,10 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
 .online-user-item.off{opacity:.65}
 .online-user-item .orole{margin-inline-start:auto;font-size:10px;color:var(--text3);font-weight:400}
 .online-user-item.on .orole{color:var(--green)}
+
+.trk-sub{margin:-4px 0 10px;padding-right:14px;align-items:center}
+.trk-sub .trk-tab{font-size:11.5px;padding:3px 10px}
+.trk-sublbl{font-size:11.5px;color:var(--text3)}
 </style>
 </head>
 <body>
@@ -480,6 +484,8 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
           <label class="form-label">المسؤول عن المتابعة</label>
           <input class="form-input" id="e-handler">
         </div>
+        <div class="form-group"><label class="form-label">المسؤول عن الرد (الاسم)</label><input class="form-input" id="e-rname" placeholder="اسم الشخص المسؤول عن الرد"></div>
+        <div class="form-group"><label class="form-label">رقم هاتفه (اتصال / واتساب)</label><input class="form-input" id="e-rphone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
         <div class="form-group">
           <label class="form-label">الموعد النهائي</label>
           <input type="date" class="form-input" id="e-deadline">
@@ -512,6 +518,7 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
         <span id="syncText">متزامن</span>
         <span id="onlineCountHdr" title="الأجهزة المتصلة الآن" style="margin-inline-start:8px;color:var(--green);font-weight:700;font-size:11.5px;"></span>
       </div>
+      <button class="theme-btn" id="undoBtn" onclick="undoLatest()" title="تراجع عن آخر عملية" aria-label="تراجع عن آخر عملية" style="display:none;"><i class="ti ti-arrow-back-up"></i></button>
       <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">
         <i class="ti ti-moon" id="themeIcon"></i>
       </button>
@@ -625,6 +632,8 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
             </div>
             </div>
             <div class="form-group"><label class="form-label">المسؤول عن المتابعة</label><input class="form-input" id="f-handler" placeholder="اسم المسؤول"></div>
+            <div class="form-group"><label class="form-label">المسؤول عن الرد (الاسم)</label><input class="form-input" id="f-rname" placeholder="اسم الشخص المسؤول عن الرد"></div>
+            <div class="form-group"><label class="form-label">رقم هاتفه (اتصال / واتساب)</label><input class="form-input" id="f-rphone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
             <div class="form-group"><label class="form-label">الموعد النهائي للرد</label><input type="date" class="form-input" id="f-deadline"></div>
             <div class="form-group full"><label class="form-label"><i class="ti ti-lock"></i> المسجِّل (القائم بالتسجيل)</label>
               <div class="registrar-box"><i class="ti ti-user-check"></i><input class="form-input" id="f-registrar" readonly tabindex="-1" aria-readonly="true"></div>
@@ -677,6 +686,7 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
           <button class="btn btn-secondary btn-sm" onclick="toggleBulkMode()">إلغاء</button>
         </div>
         <div class="trk-tabs" id="trkTabs"></div>
+        <div class="trk-tabs trk-sub" id="trkSub"></div>
         <div class="trk-hint" id="trkHint"></div>
         <div class="search-bar">
           <div class="search-input-wrap"><i class="ti ti-search"></i><input class="form-input search-input" id="searchQ" placeholder="بحث في الطلبات..." oninput="debounceSearch()"></div>
@@ -704,7 +714,8 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
       <div id="page-pur-list" class="page">
         <div class="page-header"><div><div class="page-title">متابعة طلبات الشراء الخارجية</div><div class="page-sub">المراحل من عرض السعر حتى الاستلام</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-secondary btn-sm" onclick="exportPurCSV()"><i class="ti ti-file-spreadsheet"></i> تصدير</button><button class="btn btn-secondary btn-sm" onclick="exportPurFollow()"><i class="ti ti-phone-call"></i> سجل المتابعات</button><button class="btn btn-primary btn-sm" id="purAddBtn" onclick="purEditId=null;showPage('pur-new')"><i class="ti ti-plus"></i> طلب شراء جديد</button></div></div>
-        <div class="trk-tabs" id="purTabs"></div><div class="trk-hint" id="purHint"></div>
+        <div class="trk-tabs" id="purTabs"></div>
+        <div class="trk-tabs trk-sub" id="purSub"></div><div class="trk-hint" id="purHint"></div>
         <div class="search-bar"><div class="search-input-wrap"><i class="ti ti-search"></i><input class="form-input search-input" id="purSearch" placeholder="بحث بالرقم أو البند أو المورد..." oninput="renderPurList()"></div><select class="form-select filter-select" id="purFilterDept" onchange="renderPurList()"><option value="">كل الإدارات</option></select></div>
         <div class="card"><div class="tbl-wrap"><table class="tbl" id="purTbl"></table></div></div>
       </div>
@@ -732,6 +743,8 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
           <div class="form-group"><label class="form-label">موعد المرحلة القادمة <span class="req">*</span></label><input type="date" class="form-input" id="p-nextdue"></div>
           <div class="form-group"><label class="form-label">موعد الاستلام المتوقع <span class="req">*</span></label><input type="date" class="form-input" id="p-receiptdue"></div>
           <div class="form-group"><label class="form-label">المسؤول عن المتابعة</label><input class="form-input" id="p-handler"></div>
+          <div class="form-group"><label class="form-label">المسؤول عن الرد (الاسم)</label><input class="form-input" id="p-rname" placeholder="اسم الشخص المسؤول عن الرد"></div>
+          <div class="form-group"><label class="form-label">رقم هاتفه (اتصال / واتساب)</label><input class="form-input" id="p-rphone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
           <div class="form-group"><label class="form-label">الأولوية</label><select class="form-select" id="p-priority"><option>عادي</option><option>مستعجل</option><option>عاجل جداً</option></select></div>
           <div class="form-group full"><label class="form-label">ملاحظات</label><textarea class="form-textarea" id="p-details"></textarea></div>
           <div class="form-group full"><label class="form-label">المرفقات (عرض السعر، أمر الشراء، بوليصة الشحن، مستندات الجمارك)</label>
@@ -783,6 +796,7 @@ body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--text);fon
 
       <div id="page-audit-log" class="page">
         <div class="page-header"><div><div class="page-title">سجل النشاط</div><div class="page-sub">جميع العمليات التي تمت على النظام</div></div><button class="btn btn-danger btn-sm" onclick="clearAuditLog()"><i class="ti ti-trash"></i> مسح السجل</button></div>
+        <div class="card" id="undoCard" style="margin-bottom:14px;"><div class="card-header"><div class="card-title"><i class="ti ti-arrow-back-up"></i> العمليات القابلة للتراجع</div><span style="font-size:11px;color:var(--text3);">للمدير فقط — آخر 60 عملية</span></div><div class="tbl-wrap"><table class="tbl" id="undoTbl"></table></div></div>
         <div class="card"><div id="auditLogList"></div></div>
       </div>
 
@@ -1020,7 +1034,103 @@ const debounce=(fn,delay)=>{let t;return(...args)=>{clearTimeout(t);t=setTimeout
 const debounceSearch=debounce(()=>{currentPage_allReq=1;renderAllTable();},300);
 
 // ── BROADCAST SYNC (same browser, multiple tabs) ──
-if(bc){bc.onmessage=e=>{if(e.data==="upd"&&!SERVER){invalidateCache();refreshAllViews();showSync("تم التزامن");}}}
+if(bc){bc.onmessage=e=>{if(e.data==="upd"&&!SERVER){invalidateCache();_SER=null;refreshAllViews();undoObserve(null,'remote');showSync("تم التزامن");}}}
+
+
+// ── المسلسل (م): رقم تسلسلي دائم لكل طلب، منفصل بين الكتب الدورية والمشتريات ──
+var _SER=null;
+function serialMap(d){
+  const out={};
+  [false,true].forEach(pur=>{
+    const arr=(d.requests||[]).filter(r=>!!(r&&r.kind==='purchase')===pur);let mx=0;
+    arr.forEach(r=>{if(Number(r.serial)>mx)mx=Number(r.serial);});
+    arr.filter(r=>!r.serial).sort((a,b)=>a.id-b.id).forEach(r=>{out[r.id]=++mx;});
+  });
+  return out;
+}
+function serial(r){if(!r)return '';if(r.serial)return r.serial;if(!_SER)_SER=serialMap(getData());return _SER[r.id]||'';}
+function nextSerial(pur){const d=getData();let mx=0;(d.requests||[]).forEach(r=>{if(!!(r&&r.kind==='purchase')===pur){const v=Number(serial(r))||0;if(v>mx)mx=v;}});return mx+1;}
+
+// ── رقم هاتف المسؤول عن الرد (اتصال / واتساب) ──
+function phoneOk(v){return /^[+\d][\d\s\-]{6,19}$/.test(String(v||'').trim());}
+function phoneClean(p){return String(p||'').replace(/[^\d+]/g,'');}
+function phoneDigits(p){const x=phoneClean(p);if(x.startsWith('+'))return x.slice(1);if(x.startsWith('00'))return x.slice(2);if(x.startsWith('0'))return '20'+x.slice(1);return x;}
+function telHref(p){return 'tel:'+phoneClean(p);}
+function waHref(p,t){return 'https://wa.me/'+phoneDigits(p)+(t?'?text='+encodeURIComponent(t):'');}
+function reqMsg(r){const pur=!!(r&&r.kind==='purchase');return 'السلام عليكم ورحمة الله،\nبخصوص '+(pur?'طلب الشراء':'الكتاب')+' رقم ('+r.num+') — '+r.subject+'\nنرجو التكرم بإفادتنا بالموقف '+(pur?'':'والرد ')+'في أقرب وقت. شكراً.';}
+function contactBtns(r,small){
+  if(!r||!r.rphone)return '';const sz=small?'padding:3px 8px;':'';
+  return `<a class="btn btn-secondary btn-sm" style="${sz}text-decoration:none;" href="${telHref(r.rphone)}" title="اتصال ${esc(r.rphone)}" aria-label="اتصال"><i class="ti ti-phone" style="font-size:13px;" aria-hidden="true"></i></a><a class="btn btn-success btn-sm" style="${sz}text-decoration:none;" href="${waHref(r.rphone,reqMsg(r))}" target="_blank" rel="noopener" title="واتساب ${esc(r.rphone)}" aria-label="واتساب"><i class="ti ti-brand-whatsapp" style="font-size:13px;" aria-hidden="true"></i></a>`;
+}
+function contactRow(r){
+  if(!r||(!r.rname&&!r.rphone))return '';
+  return `${esc(r.rname||'')} <span dir="ltr" style="unicode-bidi:embed;">${esc(r.rphone||'')}</span> <span style="display:inline-flex;gap:4px;margin-inline-start:6px;">${contactBtns(r,true)}</span>`;
+}
+
+// ── التراجع عن العمليات (للمدير فقط) ──
+var UNDO={log:[],shadow:null,head:''};
+try{UNDO.log=JSON.parse(localStorage.getItem('corresp_undolog')||'[]');UNDO.shadow=JSON.parse(localStorage.getItem('corresp_shadow')||'null');UNDO.head=localStorage.getItem('corresp_undohead')||'';}catch(e){}
+function undoSave(){try{localStorage.setItem('corresp_undolog',JSON.stringify(UNDO.log));localStorage.setItem('corresp_shadow',JSON.stringify(UNDO.shadow));localStorage.setItem('corresp_undohead',UNDO.head);}catch(e){}}
+function snapRec(r){
+  const c={...r};Object.keys(c).forEach(k=>{if(k[0]==='_')delete c[k];});
+  if(Array.isArray(c.attachments)){const tot=c.attachments.reduce((n,a)=>n+((a&&a.data)||'').length,0);c.attachments=c.attachments.map(a=>(a.type==='link'||tot<120000)?a:{name:a.name,type:a.type,stripped:1});}
+  return JSON.stringify(c);
+}
+function snapSettings(d){const o={};Object.entries(d.settings||{}).forEach(([k,v])=>{if(k[0]==='_'||(typeof v==='string'&&v.length>20000))return;o[k]=v;});return JSON.stringify(o);}
+function undoHead(d){const a=(d.audit||[])[0];UNDO.head=a?(a.time+'|'+a.action):'';}
+function undoQuiet(){if(!isGM())return;const d=getData(),cur={};d.requests.forEach(r=>{cur[r.id]=snapRec(r);});UNDO.shadow={req:cur,set:snapSettings(d)};undoHead(d);undoSave();}
+function undoObserve(meta,src){
+  if(!isGM())return;
+  try{
+    const d=getData(),cur={};d.requests.forEach(r=>{cur[r.id]=snapRec(r);});const set=snapSettings(d),sh=UNDO.shadow;
+    if(!sh){UNDO.shadow={req:cur,set};undoHead(d);undoSave();updateUndoBtn();return;}
+    const ch=[];
+    for(const id in cur){if(sh.req[id]===undefined)ch.push({id,b:null,a:cur[id]});else if(sh.req[id]!==cur[id])ch.push({id,b:sh.req[id],a:cur[id]});}
+    for(const id in sh.req){if(cur[id]===undefined)ch.push({id,b:sh.req[id],a:null});}
+    if(set!==sh.set)ch.push({s:1,b:sh.set,a:set});
+    if(ch.length){
+      let action,by;
+      if(src==='local'&&meta){action=meta.action||'عملية';by=currentUser?currentUser.name:'—';}
+      else{const news=[];for(const a of (d.audit||[])){if((a.time+'|'+a.action)===UNDO.head)break;news.push(a);}
+        action=news.length?news.slice(0,3).map(a=>a.action).join(' • ')+(news.length>3?' ...':''):'تغييرات من مستخدمين آخرين';
+        by=news.length?[...new Set(news.map(a=>a.user))].slice(0,3).join('، '):'مستخدم آخر';}
+      UNDO.log.unshift({id:Date.now()*1000+Math.floor(Math.random()*1000),at:new Date().toISOString(),by,action,src:src==='local'?'local':'remote',n:ch.length,ch:ch.length>150?null:ch});
+      if(UNDO.log.length>60)UNDO.log.length=60;
+    }
+    UNDO.shadow={req:cur,set};undoHead(d);undoSave();updateUndoBtn();
+  }catch(e){console.error('undoObserve',e);}
+}
+function updateUndoBtn(){const b=document.getElementById('undoBtn');if(!b)return;const e=UNDO.log.find(x=>x.ch&&!x.undone);b.style.display=(isGM()&&e)?'inline-flex':'none';if(e)b.title='تراجع عن: '+e.action;}
+function undoLatest(){const e=UNDO.log.find(x=>x.ch&&!x.undone);if(!e){toast('لا توجد عملية للتراجع عنها','error');return;}undoApply(e.id);}
+function undoApply(eid){
+  if(!isGM()){toast('التراجع متاح للمدير فقط','error');return;}
+  const e=UNDO.log.find(x=>x.id===eid);if(!e||!e.ch||e.undone)return;
+  const d=getData();let conflicts=0;
+  e.ch.forEach(c=>{if(c.s)return;const cur=d.requests.find(r=>String(r.id)===String(c.id));if((cur?snapRec(cur):null)!==c.a)conflicts++;});
+  const msg='التراجع عن: «'+e.action+'»\nعدد التغييرات: '+e.n+(conflicts?'\n\nتنبيه: '+conflicts+' عنصر تغيّر بعد هذه العملية، والتراجع سيلغي تلك التعديلات اللاحقة أيضاً.':'')+'\n\nهل تريد المتابعة؟';
+  if(!confirm(msg))return;
+  let lost=0;
+  e.ch.forEach(c=>{
+    if(c.s){d.settings=Object.assign({},d.settings||{},JSON.parse(c.b));return;}
+    const idx=d.requests.findIndex(r=>String(r.id)===String(c.id));
+    if(c.b===null){if(idx>=0)d.requests.splice(idx,1);return;}
+    const rec=JSON.parse(c.b),curRec=idx>=0?d.requests[idx]:null;
+    if(Array.isArray(rec.attachments))rec.attachments=rec.attachments.filter(a=>{
+      if(!a.stripped)return true;
+      const m=curRec&&(curRec.attachments||[]).find(x=>x.name===a.name&&x.data);
+      if(m){a.data=m.data;delete a.stripped;return true;}
+      lost++;return false;});
+    if(idx>=0)d.requests[idx]=rec;else d.requests.unshift(rec);
+  });
+  saveD(d,{type:'edit',action:'تراجع عن: '+e.action});
+  e.undone=true;undoSave();updateUndoBtn();
+  try{refreshAllViews();}catch(x){}try{renderUndoList();}catch(x){}
+  toast('تم التراجع'+(lost?' (تعذر استرجاع '+lost+' مرفق مرفوع)':''));
+}
+function renderUndoList(){
+  const t=document.getElementById('undoTbl');if(!t)return;
+  t.innerHTML=`<thead><tr><th>م</th><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التغييرات</th><th>إجراء</th></tr></thead><tbody>${UNDO.log.length?UNDO.log.map((e,i)=>`<tr><td>${UNDO.log.length-i}</td><td style="white-space:nowrap;font-size:11.5px;">${new Date(e.at).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(e.by)}</td><td>${esc(e.action)}${e.src==='remote'?' <span class="badge b-gray">من مستخدم آخر</span>':''}</td><td>${e.n}</td><td>${e.undone?'<span class="badge b-green">تم التراجع</span>':(e.ch?`<button class="btn btn-warning btn-sm" onclick="undoApply(${e.id})"><i class="ti ti-arrow-back-up"></i> تراجع</button>`:'<span style="font-size:11px;color:var(--text3);">غير قابلة (عملية كبيرة)</span>')}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);">لا توجد عمليات مسجلة بعد على هذا الجهاز</td></tr>'}</tbody>`;
+}
 
 // ── DATA (مع Cache لتقليل قراءات localStorage) ──
 let _cache = null;
@@ -1035,7 +1145,7 @@ function getData(){
   return _cache;
 }
 function setData(d){
-  _cache = d; // تحديث الـ Cache فوراً
+  _cache = d;_SER=null; // تحديث الـ Cache فوراً
   if(SERVER){schedulePush();return;}
   if(CLOUD.on&&!_cloudApplying)cloudStamp(d);
   try{localStorage.setItem(STORE_KEY, JSON.stringify(d));}catch(e){try{toast('مساحة التخزين ممتلئة — احذف بعض المرفقات أو استخدم وضع السيرفر','error');}catch(_){}}
@@ -1060,7 +1170,7 @@ function markSaved(lbl){isDirty=false;lastSavedTime=new Date();const bar=documen
 function fmtTime(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 setInterval(()=>{if(isDirty)manualSave();},30000);
 
-function saveD(d,au){if(au)addAudit(d,au);setData(d);markSaved('حُفظ');if(bc&&!SERVER)bc.postMessage('upd');}
+function saveD(d,au){if(au)addAudit(d,au);setData(d);undoObserve(au||{action:'تعديل',type:'edit'},'local');markSaved('حُفظ');if(bc&&!SERVER)bc.postMessage('upd');}
 
 // ── SYNC INDICATOR ──
 let LINK_OK=true,LINK_MSG='غير متزامن';
@@ -1076,10 +1186,11 @@ function showSync(m){const dot=document.getElementById('syncDot'),txt=document.g
 // ── AUDIT ──
 function addAudit(d,e){if(!d.audit)d.audit=[];d.audit.unshift({...e,user:currentUser?currentUser.name:'—',time:new Date().toISOString()});if(d.audit.length>500)d.audit=d.audit.slice(0,500);}
 function renderAuditLog(){
+  renderUndoList();
   const d=getData(),list=document.getElementById('auditLogList'),audit=d.audit||[];
   if(!audit.length){list.innerHTML='<div class="empty-state"><i class="ti ti-clipboard-list"></i><p>لا يوجد نشاط مسجل بعد</p></div>';return;}
   const clr={add:'#22c55e',edit:'#3b82f6',delete:'#ef4444',reply:'#f59e0b',login:'#a855f7',settings:'#64748b'};
-  list.innerHTML=audit.map(a=>`<div class="audit-item"><div class="audit-dot" style="background:${clr[a.type]||'#64748b'};"></div><div style="flex:1;"><div class="audit-action">${esc(a.action)}</div><div class="audit-meta"><i class="ti ti-user" style="font-size:11px;"></i> ${esc(a.user)}</div></div><div class="audit-time">${new Date(a.time).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div></div>`).join('');
+  list.innerHTML=audit.map((a,i)=>`<div class="audit-item"><div class="audit-dot" style="background:${clr[a.type]||'#64748b'};"></div><div style="flex:1;"><div class="audit-action"><span style="color:var(--text3);font-size:11px;margin-inline-end:6px;">#${audit.length-i}</span>${esc(a.action)}</div><div class="audit-meta"><i class="ti ti-user" style="font-size:11px;"></i> ${esc(a.user)}</div></div><div class="audit-time">${new Date(a.time).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div></div>`).join('');
 }
 function clearAuditLog(){if(!guardAdmin())return;askPassword('مسح سجل النشاط','سيتم حذف جميع سجلات النشاط نهائياً.',()=>{const d=getData();d.audit=[];setData(d);renderAuditLog();toast('تم مسح سجل النشاط');});}
 
@@ -1153,7 +1264,7 @@ function doLogin(){
     document.getElementById('loginPwd').value='';
     const d=getData();addAudit(d,{type:'login',action:'تسجيل دخول: '+user.name});setData(d);
     renderDashboard();updateDelayedBadge();updateOnlineUsers();updateCompanyName();
-    const s=getSettings();sessionTimeout=s.session||30;applyPerms();showPage(landingPage());
+    const s=getSettings();sessionTimeout=s.session||30;applyPerms();showPage(landingPage());undoObserve(null,'remote');
   }else{
     // فشل — زيادة العداد
     rec.count++;
@@ -1281,7 +1392,7 @@ function closeModal(id){document.getElementById(id).classList.remove('show');}
 function openDetail(id){
   const d=getData(),req=d.requests.find(r=>r.id===id);if(!req)return;
   currentDetailId=id;const status=calcStatus(req),daysSince=Math.floor((Date.now()-new Date(req.date).getTime())/86400000);
-  document.getElementById('detailTitle').textContent='طلب رقم: '+esc(req.num);
+  document.getElementById('detailTitle').textContent='طلب رقم: '+esc(req.num)+' — م '+serial(req);
   document.getElementById('detailBody').innerHTML=`
     <div class="detail-row"><span class="detail-key">رقم الطلب</span><span class="detail-val">${esc(req.num)}</span></div>
     <div class="detail-row"><span class="detail-key">تاريخ الورود</span><span class="detail-val">${esc(req.date)}</span></div>
@@ -1298,6 +1409,7 @@ function openDetail(id){
     <div class="detail-row" style="background:rgba(var(--blue-rgb),0.07);"><span class="detail-key"><i class="ti ti-lock" style="font-size:12px;"></i> المسجِّل (مثبّت)</span><span class="detail-val">${esc(req.createdBy||'—')}${req.createdByRole?' — '+esc(req.createdByRole):''}${req.createdAt?'<br><span style="font-size:11px;color:var(--text3);">'+esc(new Date(req.createdAt).toLocaleString('ar-EG'))+'</span>':''}</span></div>
     ${req.replyBy?`<div class="detail-row"><span class="detail-key">سجّل الرد</span><span class="detail-val">${esc(req.replyBy)}${req.replyAt?'<br><span style="font-size:11px;color:var(--text3);">'+esc(new Date(req.replyAt).toLocaleString('ar-EG'))+'</span>':''}</span></div>`:''}
     ${(req.attachments&&req.attachments.length)?`<div class="detail-row"><span class="detail-key"><i class="ti ti-paperclip" style="font-size:12px;"></i> المرفقات</span><span class="detail-val"><div class="att-grid">${req.attachments.map((a,i)=>`<div class="att-item" title="${esc(a.type==='link'?(a.url||a.name):a.name)}" onclick="attViewById(${req.id},${i})">${attThumb(a)}</div>`).join('')}</div></span></div>`:''}
+    ${(req.rname||req.rphone)?`<div class="detail-row"><span class="detail-key">المسؤول عن الرد</span><span class="detail-val">${contactRow(req)}</span></div>`:''}
     ${fuDetailBlock(req,status)}
     ${req.editedBy?`<div class="detail-row"><span class="detail-key">عُدِّل بواسطة</span><span class="detail-val">${esc(req.editedBy)}</span></div>`:''}
   `;
@@ -1449,16 +1561,17 @@ function openEditModal(id){
   document.getElementById('e-id').value=id;document.getElementById('e-num').value=req.num;
   document.getElementById('e-date').value=req.date;deptInit('e',reqDepts(req));attInit('e',req.attachments);
   document.getElementById('e-priority').value=req.priority||'عادي';document.getElementById('e-subject').value=req.subject;
-  document.getElementById('e-details').value=req.details||'';;document.getElementById('e-handler').value=req.handler||'';;document.getElementById('e-deadline').value=req.deadline||'';;
+  document.getElementById('e-details').value=req.details||'';;document.getElementById('e-handler').value=req.handler||'';document.getElementById('e-rname').value=req.rname||'';document.getElementById('e-rphone').value=req.rphone||'';;document.getElementById('e-deadline').value=req.deadline||'';;
   document.getElementById('e-registrar').textContent=(req.createdBy||'—')+(req.createdByRole?' — '+req.createdByRole:'')+(req.createdAt?'  ·  '+new Date(req.createdAt).toLocaleString('ar-EG'):'');
   openModal('editModal');
 }
 function saveEditRequest(){
+  {const _ep=document.getElementById('e-rphone').value.trim();if(_ep&&!phoneOk(_ep)){toast('رقم هاتف المسؤول عن الرد غير صالح','error');return;}}
   if(!guard('edit'))return;
   const id=parseInt(document.getElementById('e-id').value),d=getData(),idx=d.requests.findIndex(r=>r.id===id);if(idx===-1)return;
   const old=d.requests[idx];
   if(!_dp.e.length){toast('اختر إدارة واحدة على الأقل','error');return;}
-  d.requests[idx]={...old,date:document.getElementById('e-date').value,dept:_dp.e.join(' + '),depts:_dp.e.slice(),attachments:_att.e.slice(),priority:document.getElementById('e-priority').value,subject:document.getElementById('e-subject').value.trim(),details:document.getElementById('e-details').value.trim(),handler:document.getElementById('e-handler').value.trim(),deadline:document.getElementById('e-deadline').value,editedAt:new Date().toISOString(),editedBy:currentUser?currentUser.name:'—'};
+  d.requests[idx]={...old,date:document.getElementById('e-date').value,dept:_dp.e.join(' + '),depts:_dp.e.slice(),attachments:_att.e.slice(),priority:document.getElementById('e-priority').value,subject:document.getElementById('e-subject').value.trim(),details:document.getElementById('e-details').value.trim(),handler:document.getElementById('e-handler').value.trim(),rname:document.getElementById('e-rname').value.trim(),rphone:document.getElementById('e-rphone').value.trim(),deadline:document.getElementById('e-deadline').value,editedAt:new Date().toISOString(),editedBy:currentUser?currentUser.name:'—'};
   saveD(d,{type:'edit',action:'تعديل طلب: '+old.num});closeModal('editModal');toast('تم تعديل الطلب بنجاح');refreshAllViews();
 }
 
@@ -1471,14 +1584,15 @@ function updateDelayedBadge(){updatePurBadge();const d=getData(),cnt=letterReqs(
 
 // ── NEW REQUEST ──
 function initNewRequestForm(){deptInit('f',[]);attInit('f',[]);setRegistrar('f-registrar');document.getElementById('f-num').value='';const today=new Date().toISOString().split('T')[0];document.getElementById('f-date').value=today;const s=getSettings();document.getElementById('f-deadline').value=new Date(Date.now()+(s.days||7)*86400000).toISOString().split('T')[0];}
-function resetForm(){['f-priority','f-subject','f-details','f-handler'].forEach(id=>{const el=document.getElementById(id);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';});initNewRequestForm();}
+function resetForm(){['f-priority','f-subject','f-details','f-handler','f-rname','f-rphone'].forEach(id=>{const el=document.getElementById(id);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';});initNewRequestForm();}
 function saveRequest(){
   if(!guard('add'))return;
+  const _rp=document.getElementById('f-rphone').value.trim();if(_rp&&!phoneOk(_rp)){toast('رقم هاتف المسؤول عن الرد غير صالح','error');return;}
   const num=document.getElementById('f-num').value.trim(),dept=_dp.f.join(' + '),subject=document.getElementById('f-subject').value.trim(),date=document.getElementById('f-date').value;
   if(!num||!_dp.f.length||!subject||!date){toast('يرجى ملء جميع الحقول الإلزامية (واختيار إدارة واحدة على الأقل)','error');return;}
   const d=getData();
   if(letterReqs(d).find(r=>r.num===num)){toast('رقم الطلب موجود مسبقاً','error');return;}
-  const req={id:Date.now(),num,date,dept,depts:_dp.f.slice(),attachments:_att.f.slice(),subject,details:document.getElementById('f-details').value.trim(),priority:document.getElementById('f-priority').value,handler:document.getElementById('f-handler').value.trim(),deadline:document.getElementById('f-deadline').value,status:'لم يتم الرد',createdAt:new Date().toISOString(),createdBy:currentUser?currentUser.name:'—',createdByRole:currentUser?currentUser.role:''};
+  const req={id:Date.now(),serial:nextSerial(false),num,date,dept,depts:_dp.f.slice(),attachments:_att.f.slice(),subject,details:document.getElementById('f-details').value.trim(),priority:document.getElementById('f-priority').value,handler:document.getElementById('f-handler').value.trim(),rname:document.getElementById('f-rname').value.trim(),rphone:_rp,deadline:document.getElementById('f-deadline').value,status:'لم يتم الرد',createdAt:new Date().toISOString(),createdBy:currentUser?currentUser.name:'—',createdByRole:currentUser?currentUser.role:''};
   d.requests.unshift(req);saveD(d,{type:'add',action:'إضافة طلب: '+num+' — '+subject});
   toast('تم حفظ الطلب رقم '+esc(req.num)+' بنجاح');resetForm();updateDelayedBadge();showPage('all-requests');
 }
@@ -1534,7 +1648,7 @@ function renderAllTable(){
   if(currentPage_allReq>totalPages)currentPage_allReq=totalPages;
   const start=(currentPage_allReq-1)*PAGE_SIZE,pageReqs=reqs.slice(start,start+PAGE_SIZE);
   const bc2=bulkMode?'<th style="width:36px;"></th>':'';
-  document.getElementById('allReqTbl').innerHTML=`<thead><tr>${bc2}<th>رقم الطلب</th><th>الموضوع</th><th>الإدارة</th><th>تاريخ الورود</th><th>الأولوية</th><th>الحالة</th><th>المتابعات</th><th>المسؤول</th><th>المسجِّل</th><th>إجراء</th></tr></thead><tbody>${pageReqs.length?pageReqs.map(r=>`<tr>${bulkMode?`<td><input type="checkbox" class="bulk-cb" data-id="${r.id}" aria-label="تحديد الطلب ${esc(r.num)}" onchange="updateBulkCount()" style="cursor:pointer;"></td>`:''}<td style="color:var(--blue-light);cursor:pointer;" onclick="openDetail(${r.id})">${esc(r.num)}${(r.attachments&&r.attachments.length)?` <i class="ti ti-paperclip" title="${r.attachments.length} مرفق" style="font-size:12px;color:var(--text3);"></i>`:''}</td><td style="cursor:pointer;" onclick="openDetail(${r.id})">${esc(r.subject.substring(0,35))}${r.subject.length>35?'...':''}</td><td>${esc(deptText(r,true))}</td><td>${esc(r.date)}</td><td>${getPriorityBadge(r.priority)}</td><td>${getBadge(r.computedStatus)}${r.computedStatus==='متأخر'?` <span style="font-size:10.5px;color:var(--red);white-space:nowrap;">+${lateDays(r)} يوم</span>`:''}</td><td>${fuCell(r)}</td><td style="font-size:11px;color:var(--text3);">${esc(r.handler||'—')}</td><td style="font-size:11px;color:var(--blue-light);" title="${r.createdAt?esc(new Date(r.createdAt).toLocaleString('ar-EG')):''}">${esc(r.createdBy||'—')}</td><td><div style="display:flex;gap:4px;"><button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="عرض تفاصيل الطلب ${esc(r.num)}" onclick="openDetail(${r.id})"><i class="ti ti-eye" style="font-size:13px;" aria-hidden="true"></i></button>${can('edit')?`<button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="تعديل الطلب ${esc(r.num)}" onclick="openEditModal(${r.id})"><i class="ti ti-edit" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${r.computedStatus!=='تم الرد'&&can('reply')?`<button class="btn btn-success btn-sm" style="padding:3px 8px;" aria-label="تسجيل رد على الطلب ${esc(r.num)}" onclick="currentReplyId=${r.id};showPage('register-reply')"><i class="ti ti-message-reply" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${r.computedStatus!=='تم الرد'&&(can('reply')||can('edit'))?`<button class="btn btn-warning btn-sm" style="padding:3px 8px;" title="تسجيل متابعة" aria-label="تسجيل متابعة للطلب ${esc(r.num)}" onclick="openFollow(${r.id})"><i class="ti ti-phone-call" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${can('delete')?`<button class="btn btn-danger btn-sm" style="padding:3px 8px;" aria-label="حذف الطلب ${esc(r.num)}" onclick="deleteRequest(${r.id})"><i class="ti ti-trash" style="font-size:13px;" aria-hidden="true"></i></button>`:''}</div></td></tr>`).join(''):`<tr><td colspan="${bulkMode?11:10}" style="text-align:center;padding:30px;color:var(--text3);">لا توجد طلبات</td></tr>`}</tbody>`;
+  document.getElementById('allReqTbl').innerHTML=`<thead><tr>${bc2}<th>م</th><th>رقم الطلب</th><th>الموضوع</th><th>الإدارة</th><th>تاريخ الورود</th><th>الأولوية</th><th>الحالة</th><th>المتابعات</th><th>المسؤول</th><th>المسجِّل</th><th>إجراء</th></tr></thead><tbody>${pageReqs.length?pageReqs.map(r=>`<tr>${bulkMode?`<td><input type="checkbox" class="bulk-cb" data-id="${r.id}" aria-label="تحديد الطلب ${esc(r.num)}" onchange="updateBulkCount()" style="cursor:pointer;"></td>`:''}<td style="color:var(--text3);">${serial(r)}</td><td style="color:var(--blue-light);cursor:pointer;" onclick="openDetail(${r.id})">${esc(r.num)}${(r.attachments&&r.attachments.length)?` <i class="ti ti-paperclip" title="${r.attachments.length} مرفق" style="font-size:12px;color:var(--text3);"></i>`:''}</td><td style="cursor:pointer;" onclick="openDetail(${r.id})">${esc(r.subject.substring(0,35))}${r.subject.length>35?'...':''}</td><td>${esc(deptText(r,true))}</td><td>${esc(r.date)}</td><td>${getPriorityBadge(r.priority)}</td><td>${getBadge(r.computedStatus)}${r.computedStatus==='متأخر'?` <span style="font-size:10.5px;color:var(--red);white-space:nowrap;">+${lateDays(r)} يوم</span>`:''}</td><td>${fuCell(r)}</td><td style="font-size:11px;color:var(--text3);">${esc(r.handler||'—')}</td><td style="font-size:11px;color:var(--blue-light);" title="${r.createdAt?esc(new Date(r.createdAt).toLocaleString('ar-EG')):''}">${esc(r.createdBy||'—')}</td><td><div style="display:flex;gap:4px;"><button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="عرض تفاصيل الطلب ${esc(r.num)}" onclick="openDetail(${r.id})"><i class="ti ti-eye" style="font-size:13px;" aria-hidden="true"></i></button>${can('edit')?`<button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="تعديل الطلب ${esc(r.num)}" onclick="openEditModal(${r.id})"><i class="ti ti-edit" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${r.computedStatus!=='تم الرد'&&can('reply')?`<button class="btn btn-success btn-sm" style="padding:3px 8px;" aria-label="تسجيل رد على الطلب ${esc(r.num)}" onclick="currentReplyId=${r.id};showPage('register-reply')"><i class="ti ti-message-reply" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${contactBtns(r,true)}${r.computedStatus!=='تم الرد'&&(can('reply')||can('edit'))?`<button class="btn btn-warning btn-sm" style="padding:3px 8px;" title="تسجيل متابعة" aria-label="تسجيل متابعة للطلب ${esc(r.num)}" onclick="openFollow(${r.id})"><i class="ti ti-phone-call" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${can('delete')?`<button class="btn btn-danger btn-sm" style="padding:3px 8px;" aria-label="حذف الطلب ${esc(r.num)}" onclick="deleteRequest(${r.id})"><i class="ti ti-trash" style="font-size:13px;" aria-hidden="true"></i></button>`:''}</div></td></tr>`).join(''):`<tr><td colspan="${bulkMode?11:10}" style="text-align:center;padding:30px;color:var(--text3);">لا توجد طلبات</td></tr>`}</tbody>`;
   renderPagination(total,totalPages);
 }
 function renderPagination(total,totalPages){
@@ -1570,9 +1684,12 @@ function renderTrkTabs(all,st){
   const box=document.getElementById('trkTabs');if(!box)return;
   const un=all.filter(r=>r.computedStatus!=='تم الرد'),
    cnt={'':all.length,'__pending':un.length,'__inwindow':un.filter(r=>r.computedStatus!=='متأخر').length,'متأخر':un.filter(r=>r.computedStatus==='متأخر').length,'__follow':all.filter(needsFollow).length,'تم الرد':all.length-un.length};
-  const tabs=[['','الكل',''],['__pending','لم يتم الرد',''],['__inwindow','داخل مدة التنفيذ',''],['متأخر','متأخر','red'],['__follow','تحتاج متابعة','red'],['تم الرد','تم الرد','']];
-  box.innerHTML=tabs.map(([v,l,c])=>`<button type="button" class="trk-tab ${c} ${st===v?'on':''}" onclick="setTrkTab('${v}')">${l} <b>${cnt[v]}</b></button>`).join('');
-  const hint={'__pending':'كل الطلبات التي لم يُرد عليها بعد، سواء داخل مدة التنفيذ أو المتأخرة — الأقدم أولاً.','__follow':'طلبات لم يُرد عليها وموعد متابعتها اليوم أو فات، أو متأخرة ولم تُسجَّل لها متابعة منذ 3 أيام فأكثر.','متأخر':'الطلبات المتأخرة — استخدم زر الهاتف 📞 في عمود الإجراء لتسجيل متابعة.'}[st]||'';
+  const unr=['__pending','__inwindow','متأخر','__follow'].includes(st);
+  const b=(v,l,c,on)=>`<button type="button" class="trk-tab ${c} ${on?'on':''}" onclick="setTrkTab('${v}')">${l} <b>${cnt[v]}</b></button>`;
+  box.innerHTML=b('','الكل','',st==='')+b('__pending','لم يتم الرد','',unr)+b('تم الرد','تم الرد','',st==='تم الرد');
+  const sub=document.getElementById('trkSub');
+  if(sub)sub.innerHTML=unr?'<span class="trk-sublbl">تصفية:</span>'+b('__pending','الكل','',st==='__pending')+b('__inwindow','داخل مدة التنفيذ','',st==='__inwindow')+b('متأخر','متأخر','red',st==='متأخر')+b('__follow','تحتاج متابعة','red',st==='__follow'):'';
+  const hint={'__pending':'كل الطلبات التي لم يُرد عليها بعد، سواء داخل مدة التنفيذ أو المتأخرة — الأقدم أولاً.','__inwindow':'طلبات لم يُرد عليها وما زالت داخل المدة المحددة.','__follow':'طلبات لم يُرد عليها وموعد متابعتها اليوم أو فات، أو متأخرة ولم تُسجَّل لها متابعة منذ 3 أيام فأكثر.','متأخر':'الطلبات المتأخرة — استخدم زر الهاتف 📞 في عمود الإجراء لتسجيل متابعة.'}[st]||'';
   const h=document.getElementById('trkHint');if(h)h.textContent=hint;
 }
 function setTrkTab(v){const sel=document.getElementById('filterStatus');if(sel){sel.value=v;}currentPage_allReq=1;renderAllTable();}
@@ -1584,14 +1701,14 @@ function openFollow(id){
   document.getElementById('fu-date').value=fuToday();
   ['fu-note','fu-next','fu-contact'].forEach(x=>document.getElementById(x).value='');
   document.getElementById('fu-result').value='';document.getElementById('fu-method').selectedIndex=0;
-  document.getElementById('fu-contact').value=reqDepts(req)[0]||'';
+  document.getElementById('fu-contact').value=req.rname||reqDepts(req)[0]||'';
   openModal('followModal');
 }
 function renderFollow(){
   const d=getData(),req=d.requests.find(r=>r.id===currentFollowId);if(!req)return;
   const pur=isPur(req),st=pur?calcPStatus(req):calcStatus(req),since=Math.floor((Date.now()-new Date(req.date).getTime())/86400000);
   document.getElementById('followTitle').textContent='متابعة الطلب رقم: '+req.num;
-  document.getElementById('followInfo').innerHTML=`<b>${esc(req.subject)}</b><br>الإدارات: ${esc(deptText(req))} &nbsp;|&nbsp; الورود: ${esc(req.date)} (${since} يوم) &nbsp;|&nbsp; ${pur?pBadge(req):getBadge(st)}${st==='متأخر'?` <span style="color:var(--red);font-size:11.5px;">متأخر ${lateDays(req)} يوم عن المدة المحددة</span>`:''}`;
+  document.getElementById('followInfo').innerHTML=`<b>${esc(req.subject)}</b><br>الإدارات: ${esc(deptText(req))} &nbsp;|&nbsp; الورود: ${esc(req.date)} (${since} يوم) &nbsp;|&nbsp; ${pur?pBadge(req):getBadge(st)}${st==='متأخر'?` <span style="color:var(--red);font-size:11.5px;">متأخر ${lateDays(req)} يوم عن المدة المحددة</span>`:''}${(req.rname||req.rphone)?`<br>المسؤول عن الرد: ${contactRow(req)}`:''}`;
   const f=reqFollowups(req).slice().sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:(b.id||0)-(a.id||0)));
   document.getElementById('followCount').textContent='('+f.length+')';
   const canDel=x=>currentUser&&(currentUser.isAdmin||x.by===currentUser.name);
@@ -1634,10 +1751,10 @@ function fuDetailBlock(req,status){
 }
 function exportFollowLog(pur){
   const d=getData(),rows=[];
-  (pur?purReqs(d):letterReqs(d)).forEach(r=>reqFollowups(r).forEach(x=>rows.push([r.num,r.subject,r.dept,pur?calcPStatus(r):calcStatus(r),x.date,x.method||'',x.contact||'',x.result||'',x.note||'',x.nextDate||'',x.by||'',x.at?new Date(x.at).toLocaleString('ar-EG'):''])));
+  (pur?purReqs(d):letterReqs(d)).forEach(r=>reqFollowups(r).forEach(x=>rows.push([serial(r),r.num,r.subject,r.dept,pur?calcPStatus(r):calcStatus(r),x.date,x.method||'',x.contact||'',x.result||'',x.note||'',x.nextDate||'',x.by||'',x.at?new Date(x.at).toLocaleString('ar-EG'):''])));
   if(!rows.length){toast('لا توجد متابعات مسجلة للتصدير','error');return;}
-  rows.sort((a,b)=>a[4]<b[4]?1:-1);
-  const headers=['رقم الطلب','الموضوع','الإدارة','حالة الطلب','تاريخ المتابعة','الوسيلة','تمت مع','النتيجة','الملاحظات','موعد المتابعة القادمة','سجّلها','وقت التسجيل'];
+  rows.sort((a,b)=>a[5]<b[5]?1:-1);
+  const headers=['المسلسل','رقم الطلب','الموضوع','الإدارة','حالة الطلب','تاريخ المتابعة','الوسيلة','تمت مع','النتيجة','الملاحظات','موعد المتابعة القادمة','سجّلها','وقت التسجيل'];
   const csv='\uFEFF'+headers.join(',')+'\n'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=(pur?'سجل_متابعات_المشتريات_':'سجل_المتابعات_')+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('تم تصدير سجل المتابعات');
 }
@@ -1676,16 +1793,18 @@ function renderPurList(){
   const d=getData(),all=purReqs(d).map(r=>({...r,cs:calcPStatus(r)})),open=all.filter(r=>r.cs!=='تم الاستلام');
   const dp=document.getElementById('purFilterDept'),cur=dp.value,depts=[...new Set(all.flatMap(r=>reqDepts(r)))];
   dp.innerHTML='<option value="">كل الإدارات</option>'+depts.map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
-  const cnt={'':all.length,'__prog':open.length,'متأخر':all.filter(r=>r.cs==='متأخر').length,'__follow':all.filter(needsFollow).length,'تم الاستلام':all.length-open.length};
-  document.getElementById('purTabs').innerHTML=[['','الكل',''],['__prog','قيد التنفيذ (غير المستلم)',''],['متأخر','متأخر','red'],['__follow','تحتاج متابعة','red'],['تم الاستلام','تم الاستلام','']].map(([v,l,c])=>`<button type="button" class="trk-tab ${c} ${purTab===v?'on':''}" onclick="setPurTab('${v}')">${l} <b>${cnt[v]}</b></button>`).join('');
+  const cnt={'':all.length,'__prog':open.length,'__ontime':open.filter(r=>r.cs!=='متأخر').length,'متأخر':all.filter(r=>r.cs==='متأخر').length,'__follow':all.filter(needsFollow).length,'تم الاستلام':all.length-open.length};
+  {const unr=['__prog','__ontime','متأخر','__follow'].includes(purTab),bt=(v,l,c,on)=>`<button type="button" class="trk-tab ${c} ${on?'on':''}" onclick="setPurTab('${v}')">${l} <b>${cnt[v]}</b></button>`;
+   document.getElementById('purTabs').innerHTML=bt('','الكل','',purTab==='')+bt('__prog','لم يُستلم بعد','',unr)+bt('تم الاستلام','تم الاستلام','',purTab==='تم الاستلام');
+   document.getElementById('purSub').innerHTML=unr?'<span class="trk-sublbl">تصفية:</span>'+bt('__prog','الكل','',purTab==='__prog')+bt('__ontime','داخل الموعد','',purTab==='__ontime')+bt('متأخر','متأخر','red',purTab==='متأخر')+bt('__follow','تحتاج متابعة','red',purTab==='__follow'):'';}
   document.getElementById('purHint').textContent={'__follow':'طلبات موعد متابعتها اليوم أو فات، أو متأخرة ولم تُسجَّل لها متابعة منذ 3 أيام فأكثر.','متأخر':'تجاوزت موعد مرحلتها القادمة أو موعد الاستلام المتوقع — سجّل متابعة بزر الهاتف.'}[purTab]||'';
   let rows=all;const q=(document.getElementById('purSearch').value||'').toLowerCase();
-  if(purTab==='__prog')rows=rows.filter(r=>r.cs!=='تم الاستلام');else if(purTab==='__follow')rows=rows.filter(needsFollow);else if(purTab)rows=rows.filter(r=>r.cs===purTab);
+  if(purTab==='__prog')rows=rows.filter(r=>r.cs!=='تم الاستلام');else if(purTab==='__ontime')rows=rows.filter(r=>r.cs!=='تم الاستلام'&&r.cs!=='متأخر');else if(purTab==='__follow')rows=rows.filter(needsFollow);else if(purTab)rows=rows.filter(r=>r.cs===purTab);
   if(dp.value)rows=rows.filter(r=>reqDepts(r).includes(dp.value));
   if(q)rows=rows.filter(r=>[r.num,r.subject,r.supplier,r.dept,r.handler].some(x=>String(x||'').toLowerCase().includes(q)));
   rows=rows.slice().sort((a,b)=>(pLate(b)-pLate(a))||String(a.receiptDue||'9999').localeCompare(String(b.receiptDue||'9999')));
   const canF=can('reply')||can('edit');
-  tb.innerHTML=`<thead><tr><th>رقم الطلب</th><th>البند</th><th>الإدارة الطالبة</th><th>المورد</th><th>المراحل</th><th>الحالة</th><th>الاستلام المتوقع</th><th>المتابعات</th><th>المسؤول</th><th>إجراء</th></tr></thead><tbody>${rows.length?rows.slice(0,300).map(r=>`<tr><td style="color:var(--blue-light);cursor:pointer;" onclick="openPurDetail(${r.id})">${esc(r.num)}${(r.attachments&&r.attachments.length)?` <i class="ti ti-paperclip" style="font-size:12px;color:var(--text3);"></i>`:''}</td><td style="cursor:pointer;" onclick="openPurDetail(${r.id})">${esc(String(r.subject||'').substring(0,32))}${String(r.subject||'').length>32?'...':''}</td><td>${esc(deptText(r,true))}</td><td>${esc(r.supplier||'—')}</td><td style="white-space:nowrap;">${pProg(r)}</td><td>${pBadge(r)}</td><td>${esc(r.receiptDue||'—')}</td><td>${fuCell(r)}</td><td style="font-size:11px;color:var(--text3);">${esc(r.handler||'—')}</td><td><div style="display:flex;gap:4px;"><button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="عرض الطلب ${esc(r.num)}" onclick="openPurDetail(${r.id})"><i class="ti ti-eye" style="font-size:13px;" aria-hidden="true"></i></button>${r.cs!=='تم الاستلام'&&canF?`<button class="btn btn-warning btn-sm" style="padding:3px 8px;" title="تسجيل متابعة" aria-label="تسجيل متابعة للطلب ${esc(r.num)}" onclick="openFollow(${r.id})"><i class="ti ti-phone-call" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${can('edit')?`<button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="تعديل الطلب ${esc(r.num)}" onclick="purEditId=${r.id};showPage('pur-new')"><i class="ti ti-edit" style="font-size:13px;" aria-hidden="true"></i></button>`:''}</div></td></tr>`).join(''):'<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--text3);">لا توجد طلبات شراء</td></tr>'}</tbody>`;
+  tb.innerHTML=`<thead><tr><th>م</th><th>رقم الطلب</th><th>البند</th><th>الإدارة الطالبة</th><th>المورد</th><th>المراحل</th><th>الحالة</th><th>الاستلام المتوقع</th><th>المتابعات</th><th>المسؤول</th><th>إجراء</th></tr></thead><tbody>${rows.length?rows.slice(0,300).map(r=>`<tr><td style="color:var(--text3);">${serial(r)}</td><td style="color:var(--blue-light);cursor:pointer;" onclick="openPurDetail(${r.id})">${esc(r.num)}${(r.attachments&&r.attachments.length)?` <i class="ti ti-paperclip" style="font-size:12px;color:var(--text3);"></i>`:''}</td><td style="cursor:pointer;" onclick="openPurDetail(${r.id})">${esc(String(r.subject||'').substring(0,32))}${String(r.subject||'').length>32?'...':''}</td><td>${esc(deptText(r,true))}</td><td>${esc(r.supplier||'—')}</td><td style="white-space:nowrap;">${pProg(r)}</td><td>${pBadge(r)}</td><td>${esc(r.receiptDue||'—')}</td><td>${fuCell(r)}</td><td style="font-size:11px;color:var(--text3);">${esc(r.handler||'—')}</td><td><div style="display:flex;gap:4px;"><button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="عرض الطلب ${esc(r.num)}" onclick="openPurDetail(${r.id})"><i class="ti ti-eye" style="font-size:13px;" aria-hidden="true"></i></button>${contactBtns(r,true)}${r.cs!=='تم الاستلام'&&canF?`<button class="btn btn-warning btn-sm" style="padding:3px 8px;" title="تسجيل متابعة" aria-label="تسجيل متابعة للطلب ${esc(r.num)}" onclick="openFollow(${r.id})"><i class="ti ti-phone-call" style="font-size:13px;" aria-hidden="true"></i></button>`:''}${can('edit')?`<button class="btn btn-secondary btn-sm" style="padding:3px 8px;" aria-label="تعديل الطلب ${esc(r.num)}" onclick="purEditId=${r.id};showPage('pur-new')"><i class="ti ti-edit" style="font-size:13px;" aria-hidden="true"></i></button>`:''}</div></td></tr>`).join(''):'<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--text3);">لا توجد طلبات شراء</td></tr>'}</tbody>`;
   const ab=document.getElementById('purAddBtn');if(ab)ab.style.display=can('add')?'':'none';
 }
 
@@ -1699,7 +1818,7 @@ function renderPurDash(){
   const dm={};open.forEach(r=>reqDepts(r).forEach(n=>dm[n]=(dm[n]||0)+1));const de=Object.entries(dm).sort((a,b)=>b[1]-a[1]).slice(0,8);
   document.getElementById('purDepts').innerHTML=de.length?de.map(([n,c])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>${esc(n)}</span><b>${c}</b></div>`).join(''):'<div style="color:var(--text3);font-size:12.5px;">لا توجد طلبات مفتوحة</div>';
   const l8=late.slice().sort((a,b)=>pLate(b)-pLate(a)).slice(0,8);
-  document.getElementById('purLateTbl').innerHTML=`<thead><tr><th>الرقم</th><th>البند</th><th>المرحلة الحالية</th><th>التأخير</th><th>المتابعة</th></tr></thead><tbody>${l8.length?l8.map(r=>`<tr onclick="openPurDetail(${r.id})" style="cursor:pointer;"><td style="color:var(--blue-light);">${esc(r.num)}</td><td>${esc(String(r.subject||'').substring(0,30))}</td><td>${esc(pStageName(r))}</td><td style="color:var(--red);font-weight:700;">+${pLate(r)} يوم</td><td>${fuCell(r)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">لا توجد طلبات متأخرة 🎉</td></tr>'}</tbody>`;
+  document.getElementById('purLateTbl').innerHTML=`<thead><tr><th>م</th><th>الرقم</th><th>البند</th><th>المرحلة الحالية</th><th>التأخير</th><th>المتابعة</th></tr></thead><tbody>${l8.length?l8.map(r=>`<tr onclick="openPurDetail(${r.id})" style="cursor:pointer;"><td style="color:var(--text3);">${serial(r)}</td><td style="color:var(--blue-light);">${esc(r.num)}</td><td>${esc(String(r.subject||'').substring(0,30))}</td><td>${esc(pStageName(r))}</td><td style="color:var(--red);font-weight:700;">+${pLate(r)} يوم</td><td>${fuCell(r)}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);">لا توجد طلبات متأخرة 🎉</td></tr>'}</tbody>`;
 }
 
 function initPurForm(){
@@ -1708,18 +1827,19 @@ function initPurForm(){
   const v=(id,val)=>{document.getElementById(id).value=val==null?'':val;};
   const nextNo=Math.max(0,...purReqs(d).map(x=>parseInt(String(x.num).replace(/\D/g,''))||0))+1;
   v('p-num',r?r.num:'PR-'+String(nextNo).padStart(3,'0'));v('p-date',r?r.date:fuToday());v('p-subject',r?r.subject:'');v('p-qty',r?r.qty:'');v('p-supplier',r?r.supplier:'');v('p-origin',r?r.origin:'');v('p-po',r?r.po:'');
-  v('p-amount',r?r.amount:'');v('p-currency',r?r.currency:'');v('p-stage',r?(r.stage||0):0);v('p-nextdue',r?r.nextDue:'');v('p-receiptdue',r?r.receiptDue:'');v('p-handler',r?r.handler:'');v('p-priority',r?(r.priority||'عادي'):'عادي');v('p-details',r?r.details:'');
+  v('p-amount',r?r.amount:'');v('p-currency',r?r.currency:'');v('p-stage',r?(r.stage||0):0);v('p-nextdue',r?r.nextDue:'');v('p-receiptdue',r?r.receiptDue:'');v('p-handler',r?r.handler:'');v('p-rname',r?r.rname:'');v('p-rphone',r?r.rphone:'');v('p-priority',r?(r.priority||'عادي'):'عادي');v('p-details',r?r.details:'');
   document.getElementById('p-amount-grp').style.display=canAmount()?'':'none';
   deptInit('p',r?reqDepts(r):[]);attInit('p',r?r.attachments:[]);setRegistrar('p-registrar');
 }
 function savePur(){
+  const _rp=document.getElementById('p-rphone').value.trim();if(_rp&&!phoneOk(_rp)){toast('رقم هاتف المسؤول عن الرد غير صالح','error');return;}
   const d=getData(),idx=purEditId?d.requests.findIndex(x=>x.id===purEditId):-1,old=idx>=0?d.requests[idx]:null;
   if(!guard(old?'edit':'add'))return;
   const g=id=>document.getElementById(id).value.trim();
   const num=g('p-num'),date=g('p-date'),subject=g('p-subject'),qty=g('p-qty'),supplier=g('p-supplier'),stage=parseInt(document.getElementById('p-stage').value)||0,nextDue=g('p-nextdue'),receiptDue=g('p-receiptdue');
   if(!num||!date||!_dp.p.length||!subject||!qty||!supplier||!receiptDue||(stage<6&&!nextDue)){toast('يرجى ملء جميع الحقول الإلزامية (واختيار إدارة واحدة على الأقل)','error');return;}
   if(purReqs(d).some(x=>x.num===num&&(!old||x.id!==old.id))){toast('رقم الطلب موجود مسبقاً','error');return;}
-  const base={kind:'purchase',num,date,dept:_dp.p.join(' + '),depts:_dp.p.slice(),attachments:_att.p.slice(),subject,qty,supplier,origin:g('p-origin'),po:g('p-po'),stage,nextDue:stage>=6?'':nextDue,receiptDue,handler:g('p-handler'),priority:document.getElementById('p-priority').value,details:g('p-details'),amount:canAmount()?g('p-amount'):(old?old.amount||'':''),currency:canAmount()?g('p-currency'):(old?old.currency||'':'')};
+  const base={kind:'purchase',num,date,dept:_dp.p.join(' + '),depts:_dp.p.slice(),attachments:_att.p.slice(),subject,qty,supplier,origin:g('p-origin'),po:g('p-po'),stage,nextDue:stage>=6?'':nextDue,receiptDue,handler:g('p-handler'),rname:g('p-rname'),rphone:_rp,priority:document.getElementById('p-priority').value,details:g('p-details'),amount:canAmount()?g('p-amount'):(old?old.amount||'':''),currency:canAmount()?g('p-currency'):(old?old.currency||'':'')};
   const who=currentUser?currentUser.name:'—';
   if(old){
     const fromS=old.stage||0;const merged={...old,...base,editedBy:who};
@@ -1728,7 +1848,7 @@ function savePur(){
     d.requests[idx]=merged;saveD(d,{type:'edit',action:'تعديل طلب شراء: '+num});toast('تم حفظ التعديلات');
   }else{
     const t=fuToday(),sd={};for(let i=0;i<stage;i++)sd[i]=date;
-    d.requests.unshift({id:Date.now(),...base,status:'لم يتم الرد',stageDates:sd,stageLog:[],followups:[],createdAt:new Date().toISOString(),createdBy:who,createdByRole:currentUser?currentUser.role:''});
+    d.requests.unshift({id:Date.now(),serial:nextSerial(true),...base,status:'لم يتم الرد',stageDates:sd,stageLog:[],followups:[],createdAt:new Date().toISOString(),createdBy:who,createdByRole:currentUser?currentUser.role:''});
     saveD(d,{type:'add',action:'إضافة طلب شراء: '+num+' — '+subject});toast('تم حفظ طلب الشراء رقم '+num);
   }
   purEditId=null;updateDelayedBadge();showPage('pur-list');
@@ -1738,8 +1858,8 @@ function openPurDetail(id){
   const d=getData(),r=d.requests.find(x=>x.id===id&&isPur(x));if(!r)return;currentPurId=id;
   const st=calcPStatus(r),s=r.stage||0,late=st==='متأخر',row=(k,v)=>`<div class="detail-row"><span class="detail-key">${k}</span><span class="detail-val">${v}</span></div>`;
   const tl=P_STAGES.map((n,i)=>{const done=i<s,cur=i===s&&s<6;const cls=done?'done':(cur?(late?'late':'cur'):'');const note=done?('اكتملت'+((r.stageDates&&r.stageDates[i])?' '+r.stageDates[i]:'')):(cur?(r.nextDue?'المتوقع '+r.nextDue+(late?' — متأخر':''):'المرحلة الحالية'):'لم تبدأ');return `<div class="ptl ${cls}"><div style="font-weight:700;font-size:13px;">${esc(n)}</div><div style="font-size:11.5px;color:var(--text3);">${esc(note)}</div></div>`;}).join('');
-  document.getElementById('purDetailTitle').textContent='طلب شراء رقم: '+r.num;
-  document.getElementById('purDetailBody').innerHTML=row('البند',esc(r.subject))+row('الكمية',esc(r.qty||'—'))+row('الإدارات الطالبة',esc(deptText(r)))+row('تاريخ الطلب',esc(r.date))+row('المورد',esc(r.supplier||'—')+(r.origin?' — '+esc(r.origin):''))+(r.po?row('أمر الشراء / العقد',esc(r.po)):'')+(canAmount()&&r.amount?row('المبلغ',esc(r.amount)+' '+esc(r.currency||'')):'')+row('الحالة',pBadge(r))+row('الأولوية',getPriorityBadge(r.priority))+row('الاستلام المتوقع',esc(r.receiptDue||'—'))+(r.handler?row('المسؤول',esc(r.handler)):'')+(r.details?row('ملاحظات',esc(r.details)):'')
+  document.getElementById('purDetailTitle').textContent='طلب شراء رقم: '+r.num+' — م '+serial(r);
+  document.getElementById('purDetailBody').innerHTML=row('البند',esc(r.subject))+row('الكمية',esc(r.qty||'—'))+row('الإدارات الطالبة',esc(deptText(r)))+row('تاريخ الطلب',esc(r.date))+row('المورد',esc(r.supplier||'—')+(r.origin?' — '+esc(r.origin):''))+(r.po?row('أمر الشراء / العقد',esc(r.po)):'')+(canAmount()&&r.amount?row('المبلغ',esc(r.amount)+' '+esc(r.currency||'')):'')+row('الحالة',pBadge(r))+row('الأولوية',getPriorityBadge(r.priority))+((r.rname||r.rphone)?row('المسؤول عن الرد',contactRow(r)):'')+row('الاستلام المتوقع',esc(r.receiptDue||'—'))+(r.handler?row('المسؤول',esc(r.handler)):'')+(r.details?row('ملاحظات',esc(r.details)):'')
    +`<div style="margin:12px 0 6px;font-weight:700;font-size:13px;"><i class="ti ti-route"></i> مراحل الطلب</div>${tl}`
    +fuDetailBlock(r,st==='تم الاستلام'?'تم الرد':st)
    +((r.attachments&&r.attachments.length)?`<div class="detail-row"><span class="detail-key"><i class="ti ti-paperclip" style="font-size:12px;"></i> المرفقات</span><span class="detail-val"><div class="att-grid">${r.attachments.map((a,i)=>`<div class="att-item" title="${esc(a.type==='link'?(a.url||a.name):a.name)}" onclick="attViewById(${r.id},${i})">${attThumb(a)}</div>`).join('')}</div></span></div>`:'')
@@ -1779,9 +1899,9 @@ function deletePur(id){
 function exportPurCSV(){
   if(!guard('export'))return;const d=getData(),list=purReqs(d);if(!list.length){toast('لا توجد بيانات للتصدير','error');return;}
   const amt=canAmount();
-  const headers=['رقم الطلب','البند','الكمية','الإدارة الطالبة','المورد','بلد المنشأ','أمر الشراء']
-    .concat(amt?['المبلغ','العملة']:[]).concat(['المرحلة الحالية','الحالة','أيام التأخير','تاريخ الطلب','موعد المرحلة القادمة','موعد الاستلام المتوقع','عدد المتابعات','تاريخ آخر متابعة','المسؤول','المسجِّل']);
-  const rows=list.map(r=>[r.num,r.subject,r.qty||'',r.dept,r.supplier||'',r.origin||'',r.po||''].concat(amt?[r.amount||'',r.currency||'']:[]).concat([pStageName(r),calcPStatus(r),pLate(r)||'',r.date,r.nextDue||'',r.receiptDue||'',reqFollowups(r).length,(lastFollow(r)||{}).date||'',r.handler||'',r.createdBy||'']).map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const headers=['المسلسل','رقم الطلب','البند','الكمية','الإدارة الطالبة','المورد','بلد المنشأ','أمر الشراء']
+    .concat(amt?['المبلغ','العملة']:[]).concat(['المرحلة الحالية','الحالة','أيام التأخير','تاريخ الطلب','موعد المرحلة القادمة','موعد الاستلام المتوقع','عدد المتابعات','تاريخ آخر متابعة','المسؤول','المسؤول عن الرد','هاتفه','المسجِّل']);
+  const rows=list.map(r=>[serial(r),r.num,r.subject,r.qty||'',r.dept,r.supplier||'',r.origin||'',r.po||''].concat(amt?[r.amount||'',r.currency||'']:[]).concat([pStageName(r),calcPStatus(r),pLate(r)||'',r.date,r.nextDue||'',r.receiptDue||'',reqFollowups(r).length,(lastFollow(r)||{}).date||'',r.handler||'',r.rname||'',r.rphone||'',r.createdBy||'']).map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv='\uFEFF'+headers.join(',')+'\n'+rows.join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='طلبات_الشراء_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('تم تصدير طلبات الشراء');
 }
@@ -1804,9 +1924,9 @@ function renderDashboard(){
   if(barChartInst)barChartInst.destroy();
   barChartInst=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:topDepts.map(d=>d[0].replace('إدارة ','').replace('الإدارة ','')),datasets:[{data:topDepts.map(d=>d[1]),backgroundColor:[cssVar('--blue'),cssVar('--green'),cssVar('--yellow'),cssVar('--red'),'#64748b'],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{rtl:true}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10,family:'Tajawal'},maxRotation:0}},y:{grid:{color:'rgba(30,45,74,0.8)'},ticks:{color:'#64748b'},min:0}}}});
   const delayed5=reqs.filter(r=>r.computedStatus==='متأخر').map(r=>({...r,days:Math.floor((Date.now()-new Date(r.date).getTime())/86400000)})).sort((a,b)=>b.days-a.days).slice(0,5);
-  document.getElementById('delayedTbl').innerHTML=`<thead><tr><th>رقم الطلب</th><th>الموضوع</th><th>الإدارة</th><th>الأيام</th><th>المتابعة</th></tr></thead><tbody>${delayed5.length?delayed5.map(r=>`<tr onclick="openDetail(${r.id})" style="cursor:pointer;"><td style="color:var(--blue-light);">${esc(r.num)}</td><td>${esc(r.subject.substring(0,30))}${r.subject.length>30?'...':''}</td><td>${esc(deptText(r,true))}</td><td style="color:var(--red);font-weight:700;">${r.days}</td><td>${fuCell(r)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">لا توجد طلبات متأخرة</td></tr>'}</tbody>`;
+  document.getElementById('delayedTbl').innerHTML=`<thead><tr><th>م</th><th>رقم الطلب</th><th>الموضوع</th><th>الإدارة</th><th>الأيام</th><th>المتابعة</th></tr></thead><tbody>${delayed5.length?delayed5.map(r=>`<tr onclick="openDetail(${r.id})" style="cursor:pointer;"><td style="color:var(--text3);">${serial(r)}</td><td style="color:var(--blue-light);">${esc(r.num)}</td><td>${esc(r.subject.substring(0,30))}${r.subject.length>30?'...':''}</td><td>${esc(deptText(r,true))}</td><td style="color:var(--red);font-weight:700;">${r.days}</td><td>${fuCell(r)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">لا توجد طلبات متأخرة</td></tr>'}</tbody>`;
   const recent5=[...reqs].slice(0,5);
-  document.getElementById('recentTbl').innerHTML=`<thead><tr><th>رقم الطلب</th><th>الموضوع</th><th>تاريخ الورود</th><th>الحالة</th></tr></thead><tbody>${recent5.length?recent5.map(r=>`<tr onclick="openDetail(${r.id})" style="cursor:pointer;"><td style="color:var(--blue-light);">${esc(r.num)}</td><td>${esc(r.subject.substring(0,28))}${r.subject.length>28?'...':''}</td><td>${esc(r.date)}</td><td>${getBadge(r.computedStatus)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3);">لا توجد طلبات بعد</td></tr>'}</tbody>`;
+  document.getElementById('recentTbl').innerHTML=`<thead><tr><th>م</th><th>رقم الطلب</th><th>الموضوع</th><th>تاريخ الورود</th><th>الحالة</th></tr></thead><tbody>${recent5.length?recent5.map(r=>`<tr onclick="openDetail(${r.id})" style="cursor:pointer;"><td style="color:var(--text3);">${serial(r)}</td><td style="color:var(--blue-light);">${esc(r.num)}</td><td>${esc(r.subject.substring(0,28))}${r.subject.length>28?'...':''}</td><td>${esc(r.date)}</td><td>${getBadge(r.computedStatus)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3);">لا توجد طلبات بعد</td></tr>'}</tbody>`;
 }
 
 // ── STATS ──
@@ -1836,10 +1956,10 @@ function saveSettings(){if(!isGM()){toast('هذه العملية للمسؤول 
 }
 
 // ── EXPORT / IMPORT ──
-function exportReport(type){if(!guard('export'))return;const d=getData();let reqs=letterReqs(d).map(r=>({...r,computedStatus:calcStatus(r)}));if(type==='delayed')reqs=reqs.filter(r=>r.computedStatus==='متأخر');else if(type==='pending')reqs=reqs.filter(r=>['جاري التنفيذ','لم يتم الرد'].includes(r.computedStatus));else if(type==='unreplied')reqs=reqs.filter(r=>r.computedStatus!=='تم الرد');else if(type==='replied')reqs=reqs.filter(r=>r.computedStatus==='تم الرد');if(type==='followlog')return exportFollowLog();if(!reqs.length){toast('لا توجد بيانات للتصدير','error');return;}const headers=['رقم الطلب','الموضوع','الإدارة','تاريخ الورود','الأولوية','الحالة','تاريخ الرد','نص الرد','المسؤول','المسجِّل','وقت التسجيل','سجّل الرد','أيام التأخير','عدد المتابعات','تاريخ آخر متابعة','نتيجة آخر متابعة','موعد المتابعة القادمة'];const rows=reqs.map(r=>[r.num,r.subject,r.dept,r.date,r.priority||'عادي',r.computedStatus,r.replyDate||'',r.reply||'',r.handler||'',r.createdBy||'',r.createdAt?new Date(r.createdAt).toLocaleString('ar-EG'):'',r.replyBy||'',r.computedStatus==='متأخر'?lateDays(r):'',reqFollowups(r).length,(lastFollow(r)||{}).date||'',(lastFollow(r)||{}).result||'',(lastFollow(r)||{}).nextDate||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));const csv='\uFEFF'+headers.join(',')+'\n'+rows.join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='تقرير_الطلبات_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('تم تصدير التقرير بنجاح');}
+function exportReport(type){if(!guard('export'))return;const d=getData();let reqs=letterReqs(d).map(r=>({...r,computedStatus:calcStatus(r)}));if(type==='delayed')reqs=reqs.filter(r=>r.computedStatus==='متأخر');else if(type==='pending')reqs=reqs.filter(r=>['جاري التنفيذ','لم يتم الرد'].includes(r.computedStatus));else if(type==='unreplied')reqs=reqs.filter(r=>r.computedStatus!=='تم الرد');else if(type==='replied')reqs=reqs.filter(r=>r.computedStatus==='تم الرد');if(type==='followlog')return exportFollowLog();if(!reqs.length){toast('لا توجد بيانات للتصدير','error');return;}const headers=['المسلسل','رقم الطلب','الموضوع','الإدارة','تاريخ الورود','الأولوية','الحالة','تاريخ الرد','نص الرد','المسؤول','المسجِّل','وقت التسجيل','سجّل الرد','أيام التأخير','عدد المتابعات','تاريخ آخر متابعة','نتيجة آخر متابعة','موعد المتابعة القادمة','المسؤول عن الرد','هاتفه'];const rows=reqs.map(r=>[serial(r),r.num,r.subject,r.dept,r.date,r.priority||'عادي',r.computedStatus,r.replyDate||'',r.reply||'',r.handler||'',r.createdBy||'',r.createdAt?new Date(r.createdAt).toLocaleString('ar-EG'):'',r.replyBy||'',r.computedStatus==='متأخر'?lateDays(r):'',reqFollowups(r).length,(lastFollow(r)||{}).date||'',(lastFollow(r)||{}).result||'',(lastFollow(r)||{}).nextDate||'',r.rname||'',r.rphone||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));const csv='\uFEFF'+headers.join(',')+'\n'+rows.join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='تقرير_الطلبات_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('تم تصدير التقرير بنجاح');}
 function exportJSON(){if(!guard('export'))return;if(!(hasMod('l')&&hasMod('p'))){toast('النسخ الاحتياطي الكامل متاح لمن يملك صلاحية القسمين فقط','error');return;}const d=getData(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='بيانات_النظام_'+new Date().toISOString().split('T')[0]+'.json';a.click();toast('تم تصدير البيانات');}
 function importJSON(input){if(!guardAdmin())return;const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const p=JSON.parse(e.target.result);if(!p.requests)throw new Error();const d=getData();let merged;if(SERVER){const nums=new Set(d.requests.map(r=>r.num));merged={...d,requests:[...p.requests.filter(r=>!nums.has(r.num)).map(r=>({...r,id:r.id||Date.now()+Math.random()})),...d.requests]};_importing=true;}else{merged={...p,users:d.users.length?d.users:p.users||[]};}setData(merged);toast('تم استيراد البيانات: '+p.requests.length+' طلب');renderDashboard();updateDelayedBadge();}catch(err){toast('ملف غير صالح','error');}};r.readAsText(f);input.value='';}
-function printTable(){if(!guard('export'))return;const d=getData(),reqs=letterReqs(d).map(r=>({...r,computedStatus:calcStatus(r)})),s=getSettings(),win=window.open('','_blank');win.document.write(`<html dir="rtl"><head><meta charset="UTF-8"><title>تقرير الطلبات</title><style>body{font-family:Tajawal,Arial,sans-serif;direction:rtl;padding:20px;}h2{margin-bottom:10px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#ddd;padding:6px;border:1px solid #ccc;text-align:right;}td{padding:5px;border:1px solid #eee;}@media print{button{display:none;}}</style></head><body>${wmLoad().on?`<img src="${WM_DATA}" alt="" style="position:fixed;top:50%;left:50%;width:62%;transform:translate(-50%,-50%);opacity:.09;z-index:-1;filter:grayscale(1);">`:''}<h2>${esc(s.company)} — تقرير متابعة الكتب الدورية</h2><p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</p><table><thead><tr><th>رقم الطلب</th><th>الموضوع</th><th>الإدارة</th><th>تاريخ الورود</th><th>الحالة</th><th>المتابعات</th><th>تاريخ الرد</th><th>المسؤول</th><th>المسجِّل</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>${esc(r.num)}</td><td>${esc(r.subject)}</td><td>${esc(r.dept)}</td><td>${esc(r.date)}</td><td>${esc(r.computedStatus)}${r.computedStatus==='متأخر'?' (+'+lateDays(r)+' يوم)':''}</td><td>${reqFollowups(r).length?reqFollowups(r).length+' — آخرها '+esc((lastFollow(r)||{}).date||''):'—'}</td><td>${esc(r.replyDate||'—')}</td><td>${esc(r.handler||'—')}</td><td>${esc(r.createdBy||'—')}</td></tr>`).join('')}</tbody></table><script>window.print();<\/script></body></html>`);win.document.close();}
+function printTable(){if(!guard('export'))return;const d=getData(),reqs=letterReqs(d).map(r=>({...r,computedStatus:calcStatus(r)})),s=getSettings(),win=window.open('','_blank');win.document.write(`<html dir="rtl"><head><meta charset="UTF-8"><title>تقرير الطلبات</title><style>body{font-family:Tajawal,Arial,sans-serif;direction:rtl;padding:20px;}h2{margin-bottom:10px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#ddd;padding:6px;border:1px solid #ccc;text-align:right;}td{padding:5px;border:1px solid #eee;}@media print{button{display:none;}}</style></head><body>${wmLoad().on?`<img src="${WM_DATA}" alt="" style="position:fixed;top:50%;left:50%;width:62%;transform:translate(-50%,-50%);opacity:.09;z-index:-1;filter:grayscale(1);">`:''}<h2>${esc(s.company)} — تقرير متابعة الكتب الدورية</h2><p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</p><table><thead><tr><th>م</th><th>رقم الطلب</th><th>الموضوع</th><th>الإدارة</th><th>تاريخ الورود</th><th>الحالة</th><th>المتابعات</th><th>تاريخ الرد</th><th>المسؤول</th><th>المسجِّل</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>${serial(r)}</td><td>${esc(r.num)}</td><td>${esc(r.subject)}</td><td>${esc(r.dept)}</td><td>${esc(r.date)}</td><td>${esc(r.computedStatus)}${r.computedStatus==='متأخر'?' (+'+lateDays(r)+' يوم)':''}</td><td>${reqFollowups(r).length?reqFollowups(r).length+' — آخرها '+esc((lastFollow(r)||{}).date||''):'—'}</td><td>${esc(r.replyDate||'—')}</td><td>${esc(r.handler||'—')}</td><td>${esc(r.createdBy||'—')}</td></tr>`).join('')}</tbody></table><script>window.print();<\/script></body></html>`);win.document.close();}
 function clearData(){if(!guardAdmin())return;if(SERVER){return askPassword('حذف جميع الطلبات','سيتم حذف جميع الطلبات نهائياً. أدخل كلمة المرور للتأكيد.',()=>{const d=getData();d.requests=[];saveD(d,{type:'delete',action:'حذف جميع الطلبات'});toast('تم حذف جميع الطلبات');renderDashboard();updateDelayedBadge();});}askPassword('حذف جميع البيانات','تحذير: هذه العملية ستحذف جميع البيانات نهائياً. أدخل كلمة المرور للتأكيد.',()=>{const d=getData(),pwd=currentUser?currentUser.pwd:'1234',s=d.settings||{},users=d.users||[];localStorage.removeItem(STORE_KEY);_cache=null;const fresh=getData();fresh.settings={...s};fresh.users=users;setData(fresh);toast('تم حذف جميع البيانات');renderDashboard();updateDelayedBadge();});}
 
 
@@ -1961,6 +2081,7 @@ function applyPerms(){
   const q=s=>document.querySelector('.nav-item[onclick*="\''+s+'\'"]');
   [['new-request',can('add')],['register-reply',can('reply')],['reports',can('export')],['audit-log',!!(currentUser&&currentUser.isAdmin)],['pur-new',can('add')],['pur-dash',canAmount()]].forEach(([p,ok])=>{const el=q(p);if(el)el.style.display=ok?'':'none';});
   document.querySelectorAll('[data-mod]').forEach(el=>{el.style.display=hasMod(el.dataset.mod)?'':'none';});
+  updateUndoBtn();
   document.querySelectorAll('#page-settings [data-gm]').forEach(el=>{el.style.display=isGM()?'':'none';});
   const ss=document.getElementById('settingsSub');if(ss)ss.textContent=isGM()?'إعدادات النظام والمستخدمين':'المزامنة والتثبيت';
 }
@@ -2000,7 +2121,7 @@ async function api(path,opt={}){
 }
 function snap(d){const m={};d.requests.forEach(r=>m[r.id]=JSON.stringify(r));const a=d.audit||[];return{req:m,settings:JSON.stringify(d.settings||{}),auditHead:a.length?(a[0].time+'|'+a[0].action):'',auditLen:a.length};}
 function applyState(s){
-  _rev=s.rev;ONLINE=s.online||[];
+  _SER=null;_rev=s.rev;ONLINE=s.online||[];
   _cache={requests:s.requests||[],counter:200,settings:s.settings||{},users:s.users||[],audit:s.audit||[]};
   _base=snap(_cache);
   if(s.me)currentUser=s.me;
@@ -2032,7 +2153,7 @@ async function serverPush(){
     showSync('جاري المزامنة...');
     const r=await api('/api/push',{body:diff});
     if(r.ok){
-      applyState(r.data.state);
+      applyState(r.data.state);undoQuiet();
       if(r.data.rejected&&r.data.rejected.length)toast([...new Set(r.data.rejected)].join(' | '),'error');
       setLinkState(true);refreshAllViews();applyPerms();updateCompanyName();showSync('تمت المزامنة');
     }else if(r.status!==401){toast(r.data.error||'تعذر الحفظ على الخادم','error');await pullState(true);}
@@ -2048,7 +2169,7 @@ async function pullState(force){
     const r=await api('/api/state?rev='+(force?0:_rev));if(!r.ok){if(r.status!==401)setLinkState(false,'غير متصل بالخادم');return;}
     const was=LINK_OK;setLinkState(true);
     if(r.data.same){ONLINE=r.data.online||[];updateOnlineUsers();return;}
-    applyState(r.data);refreshAllViews();applyPerms();updateCompanyName();showSync('تم التزامن');
+    applyState(r.data);refreshAllViews();applyPerms();updateCompanyName();undoObserve(null,'remote');showSync('تم التزامن');
   }catch(e){setLinkState(false,'غير متصل بالخادم');updateOnlineUsers();}
 }
 function startPolling(){if(!_pollT)_pollT=setInterval(pullState,4000);}
@@ -2063,7 +2184,7 @@ function finishLogin(user){
   document.getElementById('headerName').textContent=user.name;document.getElementById('headerRole').textContent=user.role;document.getElementById('headerAvatar').textContent=user.name.charAt(0);
   document.getElementById('loginPwd').value='';
   sessionTimeout=getSettings().session||30;
-  updateCompanyName();applyPerms();updateDelayedBadge();updateOnlineUsers();showPage(landingPage());startPolling();
+  updateCompanyName();applyPerms();updateDelayedBadge();updateOnlineUsers();showPage(landingPage());undoObserve(null,'remote');startPolling();
   if(user.mustChange)openModal('chgPwdModal');
 }
 async function doLoginServer(name,pwd){
@@ -2206,7 +2327,7 @@ async function cloudSync(){
     await par(tasks,8);
     if(pushed){const m=Date.now()+'-'+Math.random().toString(36).slice(2,6);await fb(R+'/meta','PUT',m);CLOUD.meta=m;if(au.length){_cloudApplying=true;setData(getData());_cloudApplying=false;}}
     else CLOUD.meta=tree.meta||'';
-    if(ch){const me=(getData().users||[]).find(u=>currentUser&&u.id===currentUser.id);if(me)currentUser=me;refreshAllViews();applyPerms();updateCompanyName();}
+    if(ch){const me=(getData().users||[]).find(u=>currentUser&&u.id===currentUser.id);if(me)currentUser=me;refreshAllViews();applyPerms();updateCompanyName();undoObserve(null,'remote');}
     CLOUD.err=false;cloudStatus('آخر مزامنة: '+fmtTime(new Date()));showSync('تمت المزامنة السحابية');
   }catch(e){
     console.error('cloudSync',e);CLOUD.err=true;cloudStatus(cloudWhy(e)+' — ستُعاد المحاولة',true);
