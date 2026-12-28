@@ -412,6 +412,25 @@ body{font-weight:500;line-height:1.75;-webkit-font-smoothing:antialiased;-moz-os
 .pal-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .pal-chip{padding:6px 12px;border:1px solid var(--border2);border-radius:18px;background:var(--bg3);color:var(--text);font-family:inherit;font-size:var(--fs-xs);cursor:pointer}
 .pal-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.theme-btn{position:relative}
+.bell-count{position:absolute;top:-5px;inset-inline-start:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:calc(11px*var(--fz));font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+#bellBtn.has i{color:var(--red-t);animation:bellRing 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes bellRing{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}97%{transform:rotate(8deg)}}
+#alertBanner{display:none;align-items:center;gap:12px;padding:10px 20px;background:rgba(var(--red-rgb),.13);border-bottom:1px solid rgba(var(--red-rgb),.4);color:var(--red-t);font-weight:700;font-size:var(--fs-sm);flex-shrink:0;cursor:pointer}
+#alertBanner .ab-text{flex:1;line-height:1.6}
+#alertBanner .ab-go{border:1px solid var(--red-t);background:transparent;color:var(--red-t);border-radius:8px;padding:5px 12px;font-family:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer}
+#alertBanner .ab-x{border:0;background:transparent;color:var(--red-t);font-size:calc(22px*var(--fz));line-height:1;cursor:pointer;padding:0 6px}
+.al-panel{position:fixed;top:64px;width:380px;max-width:94vw;max-height:76vh;overflow:auto;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:14px;box-shadow:var(--shadow);padding:14px;z-index:5000}
+.al-panel h4{margin:0 0 8px;font-size:var(--fs-base)}
+.al-sec{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border2)}
+.al-sec>b{font-size:var(--fs-sm)}
+.al-item{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:var(--fs-sm);line-height:1.5}
+.al-item:hover{background:var(--bg3)}
+.al-item .al-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-more{font-size:var(--fs-xs);color:var(--text3);padding:4px 6px}
+.al-link{background:none;border:0;color:var(--blue-light);font-family:inherit;font-size:var(--fs-xs);cursor:pointer;padding:6px 0;font-weight:700}
+.al-intro{background:rgba(var(--red-rgb),.10);border:1px solid rgba(var(--red-rgb),.3);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.8;font-size:var(--fs-sm)}
 </style>
 </head>
 <body>
@@ -561,6 +580,7 @@ body{font-weight:500;line-height:1.75;-webkit-font-smoothing:antialiased;-moz-os
         <span id="syncText">متزامن</span>
         <span id="onlineCountHdr" title="الأجهزة المتصلة الآن" style="margin-inline-start:8px;color:var(--green);font-weight:700;font-size:calc(13.5px*var(--fz));"></span>
       </div>
+      <button class="theme-btn" id="bellBtn" onclick="toggleAlertPanel(event)" title="التنبيهات" aria-label="التنبيهات" aria-haspopup="true"><i class="ti ti-bell"></i><span id="bellCount" class="bell-count" style="display:none;">0</span></button>
       <button class="theme-btn" id="palBtn" onclick="togglePalMenu(event)" title="ألوان الشاشة المريحة للعين" aria-label="ألوان الشاشة" aria-haspopup="true"><i class="ti ti-palette"></i></button>
       <button class="theme-btn" id="fzBtn" onclick="cycleFontSize()" title="حجم الخط" aria-label="تغيير حجم الخط"><span style="font-weight:800;font-size:calc(15px*var(--fz));">Aa</span></button>
       <button class="theme-btn" id="undoBtn" onclick="undoLatest()" title="تراجع عن آخر عملية" aria-label="تراجع عن آخر عملية" style="display:none;"><i class="ti ti-arrow-back-up"></i></button>
@@ -574,6 +594,13 @@ body{font-weight:500;line-height:1.75;-webkit-font-smoothing:antialiased;-moz-os
         <i class="ti ti-logout" style="font-size:calc(18px*var(--fz));color:var(--text3);margin-right:4px;"></i>
       </div>
     </div>
+  </div>
+
+  <div id="alertBanner" role="alert" onclick="openAlertModal()">
+    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+    <span class="ab-text"></span>
+    <button type="button" class="ab-go" onclick="event.stopPropagation();alertGoOverdue()">عرض المتأخرات</button>
+    <button type="button" class="ab-x" aria-label="إخفاء اليوم" title="إخفاء حتى الغد" onclick="dismissAlertBanner(event)">×</button>
   </div>
 
   <div id="saveBar">
@@ -1013,6 +1040,14 @@ body{font-weight:500;line-height:1.75;-webkit-font-smoothing:antialiased;-moz-os
   </div>
 </div>
 
+<div class="modal-overlay" id="alertModal" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" onkeydown="handleModalKey(event,'alertModal')">
+  <div class="modal" style="width:700px;max-width:96vw;">
+    <div class="modal-header"><div class="modal-title" id="alertTitle" style="color:var(--red-t);"><i class="ti ti-alert-triangle"></i> تنبيه يومي — متأخرات لم تُغلق</div><div class="modal-close" role="button" tabindex="0" aria-label="إغلاق" onclick="closeModal('alertModal')" onkeydown="if(event.key==='Enter'||event.key===' ')closeModal('alertModal')"><i class="ti ti-x"></i></div></div>
+    <div class="modal-body" id="alertBody"></div>
+    <div class="modal-footer"><button class="btn btn-danger btn-sm" onclick="closeModal('alertModal');alertGoOverdue()"><i class="ti ti-list-check"></i> عرض المتأخرات ومتابعتها</button><button class="btn btn-secondary btn-sm" onclick="closeModal('alertModal')">تم الاطلاع</button></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle" onkeydown="handleModalKey(event,'userModal')">
   <div class="modal" style="width:420px;">
     <div class="modal-header"><div class="modal-title" id="userModalTitle">إضافة مستخدم جديد</div><div class="modal-close" role="button" tabindex="0" aria-label="إغلاق" onclick="closeModal('userModal')" onkeydown="if(event.key==='Enter'||event.key===' ')closeModal('userModal')"><i class="ti ti-x"></i></div></div>
@@ -1304,7 +1339,7 @@ function doLogin(){
     document.getElementById('loginPwd').value='';
     const d=getData();addAudit(d,{type:'login',action:'تسجيل دخول: '+user.name});setData(d);
     renderDashboard();updateDelayedBadge();updateOnlineUsers();updateCompanyName();
-    const s=getSettings();sessionTimeout=s.session||30;applyPerms();showPage(landingPage());undoObserve(null,'remote');
+    const s=getSettings();sessionTimeout=s.session||30;applyPerms();showPage(landingPage());undoObserve(null,'remote');ALERT_ARMED=true;setTimeout(updateBell,900);
   }else{
     // فشل — زيادة العداد
     rec.count++;
@@ -1620,7 +1655,7 @@ function getBadge(s){const m={'تم الرد':'b-green','جاري التنفيذ
 function getPriorityBadge(p){if(p==='مستعجل')return`<span class="badge b-yellow">${p}</span>`;if(p==='عاجل جداً')return`<span class="badge b-red">${p}</span>`;return`<span class="badge b-gray">${p||'عادي'}</span>`;}
 
 // ── DELAYED BADGE ──
-function updateDelayedBadge(){updatePurBadge();const d=getData(),cnt=letterReqs(d).filter(r=>calcStatus(r)==='متأخر').length,b=document.getElementById('delayedBadge');b.style.display=cnt?'inline':'none';b.textContent=cnt;}
+function updateDelayedBadge(){updatePurBadge();updateBell();const d=getData(),cnt=letterReqs(d).filter(r=>calcStatus(r)==='متأخر').length,b=document.getElementById('delayedBadge');b.style.display=cnt?'inline':'none';b.textContent=cnt;}
 
 // ── NEW REQUEST ──
 function initNewRequestForm(){deptInit('f',[]);attInit('f',[]);setRegistrar('f-registrar');document.getElementById('f-num').value='';const today=new Date().toISOString().split('T')[0];document.getElementById('f-date').value=today;const s=getSettings();document.getElementById('f-deadline').value=new Date(Date.now()+(s.days||7)*86400000).toISOString().split('T')[0];}
@@ -1946,6 +1981,79 @@ function exportPurCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='طلبات_الشراء_'+new Date().toISOString().split('T')[0]+'.csv';a.click();toast('تم تصدير طلبات الشراء');
 }
 function exportPurFollow(){if(!guard('export'))return;exportFollowLog(true);}
+
+
+// ═════════ تنبيهات المتأخرات (يومياً لحين الرد / الاستلام وإغلاق الطلب) ═════════
+var ALERT_ARMED=false;
+function collectAlerts(){
+  const out={letters:[],purchases:[],follow:0,total:0};
+  if(!currentUser)return out;const d=getData();
+  if(hasMod('l'))letterReqs(d).forEach(r=>{if(calcStatus(r)==='متأخر')out.letters.push({r,days:lateDays(r),fu:needsFollow(r)});});
+  if(hasMod('p'))purReqs(d).forEach(r=>{if(calcPStatus(r)==='متأخر')out.purchases.push({r,days:pLate(r),fu:needsFollow(r)});});
+  out.letters.sort((a,b)=>b.days-a.days);out.purchases.sort((a,b)=>b.days-a.days);
+  out.follow=out.letters.filter(x=>x.fu).length+out.purchases.filter(x=>x.fu).length;
+  out.total=out.letters.length+out.purchases.length;return out;
+}
+function alertText(a){
+  const p=[];if(a.letters.length)p.push('الكتب المتأخرة عن الرد: '+a.letters.length);if(a.purchases.length)p.push('طلبات الشراء المتأخرة: '+a.purchases.length);
+  return p.join(' | ')+(a.follow?' — منها '+a.follow+' تحتاج متابعة اليوم':'');
+}
+function updateBell(){
+  if(!currentUser)return;
+  const a=collectAlerts(),c=document.getElementById('bellCount'),bb=document.getElementById('bellBtn'),bn=document.getElementById('alertBanner');
+  if(c){c.textContent=a.total>99?'99+':a.total;c.style.display=a.total?'flex':'none';}
+  if(bb){bb.classList.toggle('has',a.total>0);bb.title=a.total?'تنبيهات: '+alertText(a):'التنبيهات — لا توجد متأخرات';}
+  if(bn){
+    const off=localStorage.getItem('alert_banner_'+currentUser.id)===fuToday();
+    if(a.total&&!off){bn.style.display='flex';bn.querySelector('.ab-text').textContent='⚠ تنبيه: '+alertText(a)+' — يستمر التنبيه يومياً حتى الرد وإغلاق الطلب';}else bn.style.display='none';
+  }
+  if(ALERT_ARMED)dailyAlertCheck();
+}
+function dismissAlertBanner(ev){if(ev)ev.stopPropagation();try{localStorage.setItem('alert_banner_'+currentUser.id,fuToday());}catch(e){}updateBell();}
+function alertGoOverdue(){
+  const a=collectAlerts();
+  if(a.letters.length){showPage('all-requests');setTrkTab('متأخر');}else if(a.purchases.length){showPage('pur-list');setPurTab('متأخر');}
+}
+function alertOpen(kind,id){const m=document.getElementById('alertPanel');if(m)m.remove();if(kind==='l')openDetail(id);else openPurDetail(id);}
+function alertItem(kind,x){return `<div class="al-item" onclick="alertOpen('${kind}',${x.r.id})"><b style="color:var(--text3);">${serial(x.r)}</b><span class="al-t">${esc(x.r.num)} — ${esc(x.r.subject)}</span><span class="badge b-red">+${x.days} يوم</span>${x.fu?'<span title="تحتاج متابعة">⏰</span>':''}</div>`;}
+function renderAlertPanel(){
+  const m=document.getElementById('alertPanel');if(!m)return;const a=collectAlerts();
+  const sec=(kind,list,title,go)=>list.length?`<div class="al-sec"><b>${title} (${list.length})</b>${list.slice(0,8).map(x=>alertItem(kind,x)).join('')}${list.length>8?`<div class="al-more">و ${list.length-8} أخرى...</div>`:''}<button type="button" class="al-link" onclick="${go}">عرض الكل ومتابعتها ←</button></div>`:'';
+  const nOk=('Notification' in window)?Notification.permission:'unsupported';
+  m.innerHTML='<h4><i class="ti ti-bell"></i> التنبيهات</h4>'+(a.total?`<div style="font-size:var(--fs-sm);color:var(--red-t);font-weight:700;line-height:1.7;">${esc(alertText(a))}</div>`:'<div style="padding:14px 4px;color:var(--text3);">لا توجد متأخرات حالياً 🎉</div>')
+   +sec('l',a.letters,'كتب متأخرة عن الرد',"document.getElementById('alertPanel').remove();showPage('all-requests');setTrkTab('متأخر')")
+   +sec('p',a.purchases,'طلبات شراء متأخرة',"document.getElementById('alertPanel').remove();showPage('pur-list');setPurTab('متأخر')")
+   +`<div class="al-sec" style="display:flex;gap:8px;flex-wrap:wrap;">${a.total?'<button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById(\'alertPanel\').remove();openAlertModal()">عرض التنبيه اليومي</button>':''}${nOk==='default'||(nOk==='granted'&&localStorage.getItem('alert_notify')!=='1')?'<button type="button" class="btn btn-secondary btn-sm" onclick="enableBrowserNotify()"><i class="ti ti-device-desktop-bolt"></i> تفعيل إشعارات المتصفح</button>':''}${nOk==='granted'&&localStorage.getItem('alert_notify')==='1'?'<span style="font-size:var(--fs-xs);color:var(--green-t);">إشعارات المتصفح مفعّلة على هذا الجهاز</span>':''}</div>`;
+}
+function toggleAlertPanel(ev){
+  if(ev)ev.stopPropagation();
+  let m=document.getElementById('alertPanel');if(m){m.remove();return;}
+  const pm=document.getElementById('palMenu');if(pm)pm.remove();
+  m=document.createElement('div');m.id='alertPanel';m.className='al-panel';m.setAttribute('role','menu');document.body.appendChild(m);renderAlertPanel();
+  const b=document.getElementById('bellBtn');if(b){const r=b.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-390))+'px';m.style.top=(r.bottom+8)+'px';}
+}
+document.addEventListener('click',e=>{const m=document.getElementById('alertPanel');if(m&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest('#bellBtn')))m.remove();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('alertPanel');if(m)m.remove();}});
+function renderAlertModal(a){
+  const tbl=(kind,list,title)=>list.length?`<div style="font-weight:700;margin:12px 0 6px;">${title} (${list.length})</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>م</th><th>الرقم</th><th>الموضوع</th><th>الإدارة</th><th>التأخير</th><th></th></tr></thead><tbody>${list.slice(0,10).map(x=>`<tr><td>${serial(x.r)}</td><td style="color:var(--blue-light);cursor:pointer;" onclick="closeModal('alertModal');alertOpen('${kind}',${x.r.id})">${esc(x.r.num)}</td><td>${esc(String(x.r.subject||'').substring(0,70))}</td><td>${esc(deptText(x.r,true))}</td><td><span class="badge b-red">+${x.days} يوم</span></td><td style="white-space:nowrap;">${(can('reply')||can('edit'))?`<button class="btn btn-warning btn-sm" style="padding:3px 9px;" onclick="closeModal('alertModal');openFollow(${x.r.id})"><i class="ti ti-phone-call"></i> متابعة</button>`:''}${contactBtns(x.r,true)}</td></tr>`).join('')}</tbody></table></div>${list.length>10?`<div class="al-more">و ${list.length-10} أخرى — اضغط «عرض المتأخرات ومتابعتها».</div>`:''}`:'';
+  document.getElementById('alertBody').innerHTML=`<div class="al-intro"><b>${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><br>يوجد <b>${esc(alertText(a))}</b>. سيتكرر هذا التنبيه كل يوم حتى يتم الرد / الاستلام وإغلاق كل طلب.</div>`+tbl('l',a.letters,'كتب متأخرة عن الرد')+tbl('p',a.purchases,'طلبات شراء متأخرة');
+}
+function openAlertModal(){const a=collectAlerts();if(!a.total){toast('لا توجد متأخرات حالياً');return;}renderAlertModal(a);openModal('alertModal');}
+function dailyAlertCheck(force){
+  if(!currentUser)return;const key='alert_day_'+currentUser.id,t=fuToday();
+  if(!force&&localStorage.getItem(key)===t)return;
+  const a=collectAlerts();if(!a.total)return;
+  try{localStorage.setItem(key,t);}catch(e){}
+  renderAlertModal(a);openModal('alertModal');notifyBrowser(a);
+}
+function enableBrowserNotify(){
+  if(!('Notification' in window)){toast('المتصفح لا يدعم الإشعارات','error');return;}
+  Notification.requestPermission().then(p=>{if(p==='granted'){try{localStorage.setItem('alert_notify','1');}catch(e){}toast('تم تفعيل إشعارات المتصفح على هذا الجهاز');}else toast('لم يتم السماح بالإشعارات','error');renderAlertPanel();});
+}
+function notifyBrowser(a){
+  try{if('Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('alert_notify')==='1')new Notification('تنبيه: متأخرات تحتاج تحركاً',{body:alertText(a),icon:'icon-192.png',tag:'overdue-daily'});}catch(e){}
+}
+setInterval(()=>{if(currentUser){updateBell();}},600000);
 
 // ── DASHBOARD ──
 function renderDashboard(){
@@ -2279,7 +2387,7 @@ function finishLogin(user){
   document.getElementById('headerName').textContent=user.name;document.getElementById('headerRole').textContent=user.role;document.getElementById('headerAvatar').textContent=user.name.charAt(0);
   document.getElementById('loginPwd').value='';
   sessionTimeout=getSettings().session||30;
-  updateCompanyName();applyPerms();updateDelayedBadge();updateOnlineUsers();showPage(landingPage());undoObserve(null,'remote');startPolling();
+  updateCompanyName();applyPerms();updateDelayedBadge();updateOnlineUsers();showPage(landingPage());undoObserve(null,'remote');startPolling();ALERT_ARMED=true;setTimeout(updateBell,900);
   if(user.mustChange)openModal('chgPwdModal');
 }
 async function doLoginServer(name,pwd){
