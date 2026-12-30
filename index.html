@@ -448,7 +448,7 @@ body{font-weight:500;line-height:1.75;-webkit-font-smoothing:antialiased;-moz-os
 .al-link{background:none;border:0;color:var(--blue-light);font-family:inherit;font-size:var(--fs-xs);cursor:pointer;padding:6px 0;font-weight:700}
 .al-intro{background:rgba(var(--red-rgb),.10);border:1px solid rgba(var(--red-rgb),.3);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.8;font-size:var(--fs-sm)}
 /* ===== 2.1.0: الثيم الكحلي ===== */
-:root[data-pal="navy"]{--bg:#f4f7fb;--bg2:#ffffff;--bg3:#f5f8fc;--bg4:#e6edf7;--border:#dde6f2;--border2:#c6d4e8;--blue:#1e4f9e;--blue-dark:#173f80;--blue-light:#1e4f9e;--blue-rgb:30,79,158}
+:root[data-pal="navy"]{--bg:#ffffff;--bg2:#ffffff;--bg3:#f5f8fc;--bg4:#e6edf7;--border:#dde6f2;--border2:#c6d4e8;--blue:#1e4f9e;--blue-dark:#173f80;--blue-light:#1e4f9e;--blue-rgb:30,79,158}
 :root[data-pal="navy"] :is(.header,.sidebar,#app footer){--bg2:#0f2747;--bg3:#1a3760;--bg4:#21426f;--border:#24436f;--border2:#37578a;--text:#ffffff;--text2:#dce6f6;--text3:#b3c4e0;--blue-light:#a8caff;--green:#4ade80;--green-t:#4ade80;--yellow-t:#facc15;--red-t:#fca5a5;background:#0f2747;color:#fff}
 :root[data-pal="navy"] .sidebar .nav-item.active{background:#2460b8;color:#fff}
 :root[data-pal="navy"] .sidebar .nav-item.active i{color:#fff}
@@ -1152,7 +1152,7 @@ const debounceSearch=debounce(()=>{currentPage_allReq=1;renderAllTable();},300);
 if(bc){bc.onmessage=e=>{if(e.data==="upd"&&!SERVER){invalidateCache();_SER=null;refreshAllViews();undoObserve(null,'remote');showSync("تم التزامن");}}}
 
 
-var APP_VERSION='2.1.0',APP_BUILD='2026-12-30';
+var APP_VERSION='2.1.1',APP_BUILD='2026-12-30';
 function txt(x){return x==null?'':String(x);}
 // ── المسلسل (م): رقم تسلسلي دائم لكل طلب، منفصل بين الكتب الدورية والمشتريات ──
 var _SER=null;
@@ -2279,7 +2279,7 @@ function cycleFontSize(){
   try{thRedraw();}catch(e){}
 }
 
-function initTheme(){applyPalette();applyWarm();try{document.getElementById('ftVer').textContent=APP_VERSION;document.getElementById('ftYear').textContent=new Date().getFullYear();}catch(e){}}
+function initTheme(){try{if(!localStorage.getItem('ui_navy_211')){localStorage.setItem('ui_pal','navy');localStorage.setItem('ui_pal_light','navy');localStorage.setItem('ui_navy_211','1');}}catch(e){}applyPalette();applyWarm();try{document.getElementById('ftVer').textContent=APP_VERSION;document.getElementById('ftYear').textContent=new Date().getFullYear();}catch(e){}}
 initTheme();applyFontSize();
 
 // ── SKELETON LOADING ──
